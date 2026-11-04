@@ -24,7 +24,7 @@ public class EnemyHandler : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        
+        UpdateHealthUI();
     }
 
     //function to register an enemy under the handler
