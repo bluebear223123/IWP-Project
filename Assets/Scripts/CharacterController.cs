@@ -8,6 +8,7 @@ public class CharacterController : MonoBehaviour
     private Vector3 targetPosition;
     private bool isMoving = false;
 
+
     void Update()
     {
         if (Mouse.current.leftButton.wasPressedThisFrame)
@@ -20,9 +21,29 @@ public class CharacterController : MonoBehaviour
 
             if (Physics.Raycast(ray, out hit))
             {
-                targetPosition = hit.point;
-                isMoving = true;
+                //get the object at the mouse pos and check if its a tile, then set the player to move to that tile
+                hit.collider.TryGetComponent<GridTile>(out GridTile tile);
+                if (tile != null && tile.IsWalkable)
+                {
+                    tile.gameObject.GetComponent<Renderer>().material.color = Color.red;
+                    targetPosition = tile.gameObject.transform.position;
+                    isMoving = true;
+                }
+                else
+                {
+                    Debug.Log("Failed");
+                }
+                
             }
+
+            
+
+            // if (Physics.Raycast(ray, out hit))
+            // {
+                
+            //     targetPosition = hit.point;
+            //     isMoving = true;
+            // }
         }
 
         if (isMoving)
