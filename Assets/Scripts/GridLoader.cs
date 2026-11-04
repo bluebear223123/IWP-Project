@@ -14,7 +14,7 @@ public class GridLoader : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        GenerateGrid(100, 100);
+        GenerateGrid(15, 15);
     }
 
     // Update is called once per frame
@@ -42,7 +42,7 @@ public class GridLoader : MonoBehaviour
     //temp function for instantiating players and enemies after grid gen
     public void SpawnPlayersAndEnemies()
     {
-        Instantiate(playerPrefabs[0], new Vector3(100, 1, 100), Quaternion.identity);
+        Instantiate(playerPrefabs[0], new Vector3(14, 1, 14), Quaternion.identity);
         Instantiate(enemyPrefabs[0], new Vector3(0, 1, 0), Quaternion.identity);
     }
 }
