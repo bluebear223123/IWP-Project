@@ -1863,6 +1863,8 @@ MonoBehaviour:
   zoomSpeed: 5
   minZoom: 8
   maxZoom: 25
+  minVerticalAngle: 20
+  maxVerticalAngle: 40
   panSpeed: 0.1
 --- !u!4 &2002676783
 Transform:

@@ -10,6 +10,12 @@ public class CameraMovement : MonoBehaviour
     public float minZoom = 8f;
     public float maxZoom = 25f;
 
+    [Header("Vertical Rotation Settings")]
+    public float minVerticalAngle = 20f;
+    public float maxVerticalAngle = 80f;
+
+    private float currentVerticalAngle = 45f;
+
     [Header("Pan Settings")]
     public float panSpeed = 0.1f;
 
@@ -34,22 +40,39 @@ public class CameraMovement : MonoBehaviour
                 horizontal = -1f;
 
             if (Keyboard.current.wKey.isPressed)
-                vertical = 1f;
-
-            if (Keyboard.current.sKey.isPressed)
                 vertical = -1f;
 
+            if (Keyboard.current.sKey.isPressed)
+                vertical = 1f;
+
+            //horizontal rotation
             transform.Rotate(
                 Vector3.up,
                 horizontal * rotationSpeed * 50f * Time.deltaTime,
                 Space.World
             );
 
-            cam.Rotate(
-                Vector3.right,
-                -vertical * rotationSpeed * 50f * Time.deltaTime,
-                Space.Self
+
+            //vertical rotation
+            currentVerticalAngle += vertical * rotationSpeed * 50f * Time.deltaTime;
+
+            currentVerticalAngle = Mathf.Clamp(
+                currentVerticalAngle,
+                minVerticalAngle,
+                maxVerticalAngle
             );
+
+            cam.localRotation = Quaternion.Euler(
+                currentVerticalAngle,
+                0f,
+                0f
+            );
+
+            // cam.Rotate(
+            //     Vector3.right,
+            //     -vertical * rotationSpeed * 50f * Time.deltaTime,
+            //     Space.Self
+            // );
     }
 
     void ZoomCamera()
