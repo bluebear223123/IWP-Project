@@ -19,21 +19,37 @@ public class CameraMovement : MonoBehaviour
     {
         RotateCamera();
         ZoomCamera();
-        PanCamera();
+        //PanCamera();
     }
 
     void RotateCamera()
     {
-        if (Mouse.current.rightButton.isPressed)
-        {
-            float mouseX = Mouse.current.delta.x.ReadValue();
+        float horizontal = 0f;
+            float vertical = 0f;
+
+            if (Keyboard.current.aKey.isPressed)
+                horizontal = 1f;
+
+            if (Keyboard.current.dKey.isPressed)
+                horizontal = -1f;
+
+            if (Keyboard.current.wKey.isPressed)
+                vertical = 1f;
+
+            if (Keyboard.current.sKey.isPressed)
+                vertical = -1f;
 
             transform.Rotate(
                 Vector3.up,
-                mouseX * rotationSpeed,
+                horizontal * rotationSpeed * 50f * Time.deltaTime,
                 Space.World
             );
-        }
+
+            cam.Rotate(
+                Vector3.right,
+                -vertical * rotationSpeed * 50f * Time.deltaTime,
+                Space.Self
+            );
     }
 
     void ZoomCamera()
