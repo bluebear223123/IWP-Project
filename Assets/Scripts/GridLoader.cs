@@ -32,7 +32,10 @@ public class GridLoader : MonoBehaviour
             {
                 Vector3 position = new Vector3(x, 0, z);
 
-                Instantiate(terrainPrefabs[0], position, Quaternion.identity, GridParent.transform);
+                GameObject newTile = Instantiate(terrainPrefabs[0], position, Quaternion.identity, GridParent.transform);
+            
+                GridTile gridTile = newTile.GetComponent<GridTile>();
+                gridTile.gridPosition = new Vector2Int(x, z);
             }
         }
 
@@ -44,7 +47,10 @@ public class GridLoader : MonoBehaviour
     {
         GameObject player = Instantiate(playerPrefabs[0], new Vector3(14, 1, 14), Quaternion.identity);
 
+        CharacterController playerController = player.GetComponent<CharacterController>();
         UIManager.Instance.playerController = player.GetComponent<CharacterController>();
+
+        playerController.SetCurrentTile(GridParent.transform.GetChild(14 * 15 + 14).GetComponent<GridTile>());
 
         GameObject enemy = Instantiate(enemyPrefabs[0], new Vector3(0, 1, 0), Quaternion.identity);
     }
