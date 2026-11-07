@@ -42,7 +42,10 @@ public class GridLoader : MonoBehaviour
     //temp function for instantiating players and enemies after grid gen
     public void SpawnPlayersAndEnemies()
     {
-        Instantiate(playerPrefabs[0], new Vector3(14, 1, 14), Quaternion.identity);
-        Instantiate(enemyPrefabs[0], new Vector3(0, 1, 0), Quaternion.identity);
+        GameObject player = Instantiate(playerPrefabs[0], new Vector3(14, 1, 14), Quaternion.identity);
+
+        UIManager.Instance.playerController = player.GetComponent<CharacterController>();
+
+        GameObject enemy = Instantiate(enemyPrefabs[0], new Vector3(0, 1, 0), Quaternion.identity);
     }
 }
