@@ -39,6 +39,8 @@ public class EnemyHandler : MonoBehaviour
     //since theres only 1 enemy for now temp method for updating the health UI
     public void UpdateHealthUI()
     {
-        healthText.text = "Enemy Health: " + enemies[0].health.ToString();
+        if (enemies.Length > 0 && enemies[0] != null) {
+            healthText.text = "Enemy Health: " + enemies[0].health.ToString();
+        }
     }
 }
