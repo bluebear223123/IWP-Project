@@ -9,7 +9,7 @@ public class UIManager : MonoBehaviour
     private bool move = false;
     private bool attack = false;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    void Awake()
     {
         //get the instance
         if (Instance == null)
