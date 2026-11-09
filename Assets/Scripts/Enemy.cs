@@ -22,6 +22,22 @@ public class Enemy : MonoBehaviour
         }
     }
 
+    public void TakeDamage(int damage)
+    {
+        health -= damage;
+
+        if (health <= 0)
+        {
+            Die();
+        }
+    }
+
+    public void Die()
+    {
+        //destroy the enemy gameobject
+        Destroy(gameObject);
+    }
+
     // Update is called once per frame
     void Update()
     {

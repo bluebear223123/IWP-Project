@@ -341,9 +341,34 @@ public class CharacterController : MonoBehaviour
     {
         Debug.Log("Attacking tile: " + targetTile.gridPosition);
 
-        // TODO:
-        // Check whether an enemy is occupying this tile.
-        // If an enemy exists, deal damage to it.
+        Vector3 attackPosition = targetTile.transform.position;
+
+        // Check for colliders occupying the target tile
+        Collider[] hits = Physics.OverlapBox(
+            attackPosition + Vector3.up * 1f,
+            new Vector3(0.4f, 1f, 0.4f)
+        );
+
+        bool enemyFound = false;
+
+        foreach (Collider hit in hits)
+        {
+            if (hit.TryGetComponent(out Enemy enemy))
+            {
+                enemy.TakeDamage(1);
+
+                Debug.Log("Enemy hit! Dealt 1 damage.");
+
+                enemyFound = true;
+                break;
+            }
+        }
+
+        if (!enemyFound)
+        {
+            Debug.Log("No enemy on this tile!");
+        }
+
     }
 
     public void EndTurn()
