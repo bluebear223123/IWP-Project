@@ -5,6 +5,9 @@ public class GameManager : MonoBehaviour
     public static GameManager Instance;
 
 
+    public CharacterController[] activeCharacters;
+    public Enemy[] activeEnemies;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {

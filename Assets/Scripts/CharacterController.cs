@@ -21,9 +21,17 @@ public class CharacterController : MonoBehaviour
 
     private int currentPathIndex = 0;
 
+    [Header("Attack Settings")]
+    public int attackCost = 1;
+
+    private bool canAttack = false;
+    private bool confirmAttack = false;
+
+    private GridTile selectedAttackTile;
+
     void Start()
     {
-        movementPoints = maxMovementPoints;
+        TurnStart();
 
         // // Assign the starting tile
         // Collider[] hits = Physics.OverlapSphere(transform.position, 0.2f);
@@ -36,6 +44,12 @@ public class CharacterController : MonoBehaviour
         //         break;
         //     }
         // }
+    }
+
+    public void TurnStart()
+    {
+        //reset movement points
+        movementPoints = maxMovementPoints;
     }
 
     public void SetCurrentTile(GridTile tile)
@@ -55,6 +69,12 @@ public class CharacterController : MonoBehaviour
         if (confirmMove && selectedPath.Count > 0)
         {
             MoveAlongPath();
+        }
+
+        // Player is selecting an attack direction
+        if (canAttack && !confirmAttack)
+        {
+            HandleAttackSelection();
         }
     }
 
@@ -176,6 +196,63 @@ public class CharacterController : MonoBehaviour
         Debug.Log("Remaining movement points: " + movementPoints);
     }
 
+    void HandleAttackSelection()
+    {
+        if (Mouse.current.leftButton.wasPressedThisFrame)
+        {
+            Ray ray = Camera.main.ScreenPointToRay(
+                Mouse.current.position.ReadValue()
+            );
+
+            if (Physics.Raycast(ray, out RaycastHit hit))
+            {
+                if (hit.collider.TryGetComponent(out GridTile tile))
+                {
+                    if (IsValidAttackTile(tile))
+                    {
+                        // Remove previous highlight if necessary
+                        if (selectedAttackTile != null)
+                        {
+                            selectedAttackTile.GetComponent<Renderer>()
+                                .material.color = Color.white;
+                        }
+
+                        selectedAttackTile = tile;
+
+                        // Highlight selected attack tile
+                        tile.GetComponent<Renderer>().material.color = Color.red;
+
+                        Debug.Log("Attack direction selected: " + tile.gridPosition);
+                    }
+                    else
+                    {
+                        Debug.Log("Invalid attack direction!");
+                    }
+                }
+            }
+        }
+    }
+
+    bool IsValidAttackTile(GridTile tile)
+    {
+        if (tile == null || currentTile == null)
+            return false;
+
+        int xDifference = Mathf.Abs(
+            tile.gridPosition.x - currentTile.gridPosition.x
+        );
+
+        int zDifference = Mathf.Abs(
+            tile.gridPosition.y - currentTile.gridPosition.y
+        );
+
+        // Only allow one tile in the four cardinal directions
+        if (xDifference + zDifference != 1)
+            return false;
+
+        return true;
+    }
+
     public void EnableMovement()
     {
         if (movementPoints <= 0)
@@ -214,11 +291,58 @@ public class CharacterController : MonoBehaviour
 
     public void Attack()
     {
-        Debug.Log("Attack");
+        if (movementPoints < attackCost)
+        {
+            Debug.Log("Not enough movement points to attack!");
+            return;
+        }
+
+        if (confirmMove || isMoving || canMove)
+        {
+            Debug.Log("Cannot attack while moving!");
+            return;
+        }
+
+        canAttack = true;
+        confirmAttack = false;
+
+        selectedAttackTile = null;
+
+        Debug.Log("Attack Mode Enabled! Select a direction.");
     }
 
     public void AttackConfirm()
     {
-        Debug.Log("Attack Confirm");
+        if (!canAttack || selectedAttackTile == null)
+        {
+            Debug.Log("No attack direction selected!");
+            return;
+        }
+
+        // Consume movement points
+        movementPoints -= attackCost;
+
+        // Execute attack
+        PerformAttack(selectedAttackTile);
+
+        // Reset attack selection
+        selectedAttackTile.GetComponent<Renderer>().material.color = Color.white;
+
+        selectedAttackTile = null;
+
+        canAttack = false;
+        confirmAttack = false;
+
+        Debug.Log("Attack completed!");
+        Debug.Log("Remaining movement points: " + movementPoints);
+    }
+
+    void PerformAttack(GridTile targetTile)
+    {
+        Debug.Log("Attacking tile: " + targetTile.gridPosition);
+
+        // TODO:
+        // Check whether an enemy is occupying this tile.
+        // If an enemy exists, deal damage to it.
     }
 }

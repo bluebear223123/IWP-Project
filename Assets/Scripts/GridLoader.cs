@@ -53,5 +53,9 @@ public class GridLoader : MonoBehaviour
         playerController.SetCurrentTile(GridParent.transform.GetChild(14 * 15 + 14).GetComponent<GridTile>());
 
         GameObject enemy = Instantiate(enemyPrefabs[0], new Vector3(0, 1, 0), Quaternion.identity);
+
+        //register the player and enemies in the game manager
+        GameManager.Instance.activeCharacters = new CharacterController[] { playerController };
+        GameManager.Instance.activeEnemies = new Enemy[] { enemy.GetComponent<Enemy>() };
     }
 }
