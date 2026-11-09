@@ -49,20 +49,21 @@ public class GridLoader : MonoBehaviour
         GameObject enemy = Instantiate(enemyPrefabs[0], new Vector3(0, 1, 0), Quaternion.identity);
 
         CharacterController playerController = player.GetComponent<CharacterController>();
-        
+        Enemy enemy1 = enemy.GetComponent<Enemy>();
         if (UIManager.Instance == null) Debug.Log ("UIManager instance is null!");
         else Debug.Log("UIManager instance is not null!");
-        
+
         UIManager.Instance.playerController = playerController;
 
         
 
         playerController.SetCurrentTile(GridParent.transform.GetChild(14 * 15 + 14).GetComponent<GridTile>());
-
+        enemy1.SetCurrentTile(GridParent.transform.GetChild(0).GetComponent<GridTile>());
+        enemy1.SetPlayer(player.transform);
         
 
         //register the player and enemies in the game manager
         GameManager.Instance.activeCharacters = new CharacterController[] { playerController };
-        GameManager.Instance.activeEnemies = new Enemy[] { enemy.GetComponent<Enemy>() };
+        GameManager.Instance.activeEnemies = new Enemy[] { enemy1 };
     }
 }

@@ -57,6 +57,11 @@ public class CharacterController : MonoBehaviour
         currentTile = tile;
     }
 
+    public GridTile GetCurrentTile()
+    {
+        return currentTile;
+    }
+
     void Update()
     {
         // Player is selecting movement tiles

@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections;
 
 public class GameManager : MonoBehaviour
 {
@@ -30,8 +31,12 @@ public class GameManager : MonoBehaviour
        //handle the turn based system here
 
     }
-
     public void EndTurn()
+    {
+        StartCoroutine(HandleEndTurn());
+    }
+
+    IEnumerator HandleEndTurn()
     {
         turnCounter++;
         UIManager.Instance.turnCounter.text = "Turn: " + turnCounter.ToString();
@@ -40,7 +45,7 @@ public class GameManager : MonoBehaviour
         {
             if (enemy != null)
             {
-                //enemy.TakeTurn();
+                yield return StartCoroutine(enemy.TakeTurn());
             }
         }
     }
