@@ -178,6 +178,9 @@ public class CharacterController : MonoBehaviour
             // Consume one movement point
             movementPoints--;
 
+            //change it to white to show passed tiles
+            targetTile.GetComponent<Renderer>().material.color = Color.white;
+
             currentPathIndex++;
 
             // Check if the entire path is completed
@@ -287,11 +290,6 @@ public class CharacterController : MonoBehaviour
         confirmMove = true;
 
         Debug.Log("Movement confirmed!");
-    }
-
-    public void ResetMovementPoints()
-    {
-        movementPoints = maxMovementPoints;
     }
 
     public void Attack()
