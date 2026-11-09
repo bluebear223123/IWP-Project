@@ -345,4 +345,54 @@ public class CharacterController : MonoBehaviour
         // Check whether an enemy is occupying this tile.
         // If an enemy exists, deal damage to it.
     }
+
+    public void EndTurn()
+    {
+        canMove = false;
+        confirmMove = false;
+        isMoving = false;
+        canAttack = false;
+        confirmAttack = false;
+
+        selectedPath.Clear();
+        currentPathIndex = 0;
+
+        TurnStart(); // Reset movement points for the next turn
+
+        Debug.Log("Turn ended!");
+    }
+
+    public void CancelAction()
+    {
+        if (canMove)
+        {
+            // Reset movement selection
+            foreach (GridTile tile in selectedPath)
+            {
+                tile.GetComponent<Renderer>().material.color = Color.white;
+            }
+
+            selectedPath.Clear();
+            currentPathIndex = 0;
+
+            canMove = false;
+            confirmMove = false;
+
+            Debug.Log("Movement canceled!");
+        }
+        else if (canAttack)
+        {
+            // Reset attack selection
+            if (selectedAttackTile != null)
+            {
+                selectedAttackTile.GetComponent<Renderer>().material.color = Color.white;
+                selectedAttackTile = null;
+            }
+
+            canAttack = false;
+            confirmAttack = false;
+
+            Debug.Log("Attack canceled!");
+        }
+    }
 }

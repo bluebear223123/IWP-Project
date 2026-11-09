@@ -8,7 +8,7 @@ public class GameManager : MonoBehaviour
     public CharacterController[] activeCharacters;
     public Enemy[] activeEnemies;
 
-    private int turnCounter = 0;
+    public int turnCounter = 0;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Awake()
@@ -29,5 +29,19 @@ public class GameManager : MonoBehaviour
     {
        //handle the turn based system here
 
+    }
+
+    public void EndTurn()
+    {
+        turnCounter++;
+        UIManager.Instance.turnCounter.text = "Turn: " + turnCounter.ToString();
+        //handle enemy turns here
+        foreach (Enemy enemy in activeEnemies)
+        {
+            if (enemy != null)
+            {
+                //enemy.TakeTurn();
+            }
+        }
     }
 }

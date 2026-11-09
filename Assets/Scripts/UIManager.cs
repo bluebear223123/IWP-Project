@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 
 public class UIManager : MonoBehaviour
@@ -5,6 +6,8 @@ public class UIManager : MonoBehaviour
     public static UIManager Instance;
 
     public CharacterController playerController;  
+
+    public TMP_Text turnCounter;
 
     private bool move = false;
     private bool attack = false;
@@ -46,5 +49,16 @@ public class UIManager : MonoBehaviour
         playerController.Attack();
         attack = true;
         move = false;
+    }
+
+    public void EndTurn()
+    {
+        playerController.EndTurn();
+        GameManager.Instance.EndTurn();
+    }
+
+    public void CancelBtn()
+    {
+        playerController.CancelAction();
     }
 }
