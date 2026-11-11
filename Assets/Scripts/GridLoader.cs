@@ -2,25 +2,24 @@ using UnityEngine;
 
 public class GridLoader : MonoBehaviour
 {
-    //this is a manager class for all terrain things that can be used to make a map
-    public GameObject[] terrainPrefabs;
+    //this is a manager class for generating the grid and spawning the entities
 
+
+    //for helping organise the hirachy of the grid when spawning the tiles
+    public GameObject GridParent;
+
+    [Header("Grid Prefabs")]
+    //for storing the terrain prefabs to instantiate when generating the grid
+    public GameObject[] terrainPrefabs;
     //for storing the players and enemies to spawn them in after grid gen
     public GameObject[] playerPrefabs;
     public GameObject[] enemyPrefabs;
 
-    public GameObject GridParent;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         GenerateGrid(15, 15);
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
     }
 
     //function to call to generate the grid [can make it more complex ltr]
@@ -50,8 +49,6 @@ public class GridLoader : MonoBehaviour
 
         CharacterController playerController = player.GetComponent<CharacterController>();
         Enemy enemy1 = enemy.GetComponent<Enemy>();
-        if (UIManager.Instance == null) Debug.Log ("UIManager instance is null!");
-        else Debug.Log("UIManager instance is not null!");
 
         UIManager.Instance.playerController = playerController;
 
@@ -60,9 +57,5 @@ public class GridLoader : MonoBehaviour
         playerController.SetCurrentTile(GridParent.transform.GetChild(14 * 15 + 14).GetComponent<GridTile>());
         enemy1.SetCurrentTile(GridParent.transform.GetChild(0).GetComponent<GridTile>());
         enemy1.SetPlayer(player.transform);
-        
-
-        //register the player and enemies in the game manager
-        GameManager.Instance.activeCharacters = new CharacterController[] { playerController };
     }
 }

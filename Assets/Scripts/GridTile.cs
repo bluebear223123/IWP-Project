@@ -23,12 +23,12 @@ public class GridTile : MonoBehaviour
     }
 
     //for setting the highlight color of the tile when it is selected
-    public void SetHighlight(Color color)
+    public void setHighlight(Color color)
     {
         tileRenderer.material.color = color;
     }
 
-    public void ResetHighlight()
+    public void resetHighlight()
     {
         tileRenderer.material.color = originalColor;
     }

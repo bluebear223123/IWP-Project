@@ -4,22 +4,30 @@ using System.Collections.Generic;
 
 public class CharacterController : MonoBehaviour
 {
+    [Header("Character Stats")]
+    public int maxHealth = 10;
+    public int speed = 5;
+    public int maxActionPoints = 4;
+
+    private int actionPoints;
+    private int currentHealth;
+
     [Header("Movement Settings")]
     public float moveSpeed = 5f;
     public float YLock = 1f;
-    public int maxMovementPoints = 4;
 
-    private int movementPoints;
 
-    [Header("Movement State")]
+    //for movement states
     private GridTile currentTile;
     private List<GridTile> selectedPath = new List<GridTile>();
+
 
     private bool canMove = false;
     private bool confirmMove = false;
     private bool isMoving = false;
 
     private int currentPathIndex = 0;
+    private int totalmovementcost = 0;
 
     [Header("Attack Settings")]
     public int attackCost = 1;
@@ -32,26 +40,27 @@ public class CharacterController : MonoBehaviour
     void Start()
     {
         TurnStart();
+        currentHealth = maxHealth;
 
-        // // Assign the starting tile
-        // Collider[] hits = Physics.OverlapSphere(transform.position, 0.2f);
+        // Register the player with the GameManager
+        GameManager.Instance.RegisterPlayer(this);
 
-        // foreach (Collider col in hits)
-        // {
-        //     if (col.TryGetComponent(out GridTile tile))
-        //     {
-        //         currentTile = tile;
-        //         break;
-        //     }
-        // }
     }
 
+    //intialise the stats for the character
+    // public void IntialiseStats
+    // {
+    //     //as of now empty [will fill when the stats system is implemented] <- cause saving through floors etc
+    // }
+
+    //temp as of now to reset the action points at the start of each turn
     public void TurnStart()
     {
-        //reset movement points
-        movementPoints = maxMovementPoints;
+        //reset action points
+        actionPoints = maxActionPoints;
     }
 
+    //getters and setters for setting the current tile the character is on
     public void SetCurrentTile(GridTile tile)
     {
         currentTile = tile;
@@ -61,6 +70,7 @@ public class CharacterController : MonoBehaviour
     {
         return currentTile;
     }
+
 
     void Update()
     {
@@ -83,6 +93,7 @@ public class CharacterController : MonoBehaviour
         }
     }
 
+    #region Movement
     void HandleTileSelection()
     {
         if (Mouse.current.leftButton.wasPressedThisFrame)
@@ -100,10 +111,7 @@ public class CharacterController : MonoBehaviour
                         selectedPath.Add(tile);
 
                         // Highlight selected tile
-                        tile.GetComponent<Renderer>().material.color = Color.red;
-
-                        Debug.Log("Selected tile: " + tile.gridPosition);
-                        Debug.Log("Movement points used: " + selectedPath.Count);
+                        tile.setHighlight(Color.red);
                     }
                     else
                     {
@@ -114,13 +122,14 @@ public class CharacterController : MonoBehaviour
         }
     }
 
+    //validates the next tile if it can be added to the list of tiles to move
     bool IsValidNextTile(GridTile tile)
     {
         if (tile == null || !tile.IsWalkable)
             return false;
 
-        // Check movement point limit
-        if (selectedPath.Count >= movementPoints)
+        // Check action point limit
+        if (totalmovementcost >= actionPoints)
             return false;
 
         // Get the previous tile in the path
@@ -148,9 +157,13 @@ public class CharacterController : MonoBehaviour
         if (selectedPath.Contains(tile))
             return false;
 
+        //tile is valid, increase the total movment cost currently being used
+        totalmovementcost += tile.ActionCost;
+
         return true;
     }
 
+    //for moving throught the selected path of tiles and updates the current tile the character is on
     void MoveAlongPath()
     {
         GridTile targetTile = selectedPath[currentPathIndex];
@@ -175,11 +188,11 @@ public class CharacterController : MonoBehaviour
             // Update current tile
             currentTile = targetTile;
 
-            // Consume one movement point
-            movementPoints--;
+            // Consume one action point
+            actionPoints--;
 
-            //change it to white to show passed tiles
-            targetTile.GetComponent<Renderer>().material.color = Color.white;
+            //reset the tiles back to the original color
+            targetTile.resetHighlight();
 
             currentPathIndex++;
 
@@ -199,11 +212,10 @@ public class CharacterController : MonoBehaviour
 
         selectedPath.Clear();
         currentPathIndex = 0;
-
-        Debug.Log("Movement completed!");
-        Debug.Log("Remaining movement points: " + movementPoints);
     }
+    #endregion
 
+    #region Attack
     void HandleAttackSelection()
     {
         if (Mouse.current.leftButton.wasPressedThisFrame)
@@ -221,16 +233,13 @@ public class CharacterController : MonoBehaviour
                         // Remove previous highlight if necessary
                         if (selectedAttackTile != null)
                         {
-                            selectedAttackTile.GetComponent<Renderer>()
-                                .material.color = Color.white;
+                            selectedAttackTile.setHighlight(Color.white);
                         }
 
                         selectedAttackTile = tile;
 
                         // Highlight selected attack tile
-                        tile.GetComponent<Renderer>().material.color = Color.red;
-
-                        Debug.Log("Attack direction selected: " + tile.gridPosition);
+                        tile.setHighlight(Color.red);
                     }
                     else
                     {
@@ -261,42 +270,62 @@ public class CharacterController : MonoBehaviour
         return true;
     }
 
+    void PerformAttack(GridTile targetTile)
+    {
+        Vector3 attackPosition = targetTile.transform.position;
+
+        // Check for colliders occupying the target tile
+        Collider[] hits = Physics.OverlapBox(
+            attackPosition + Vector3.up * 1f,
+            new Vector3(0.4f, 1f, 0.4f)
+        );
+
+        foreach (Collider hit in hits)
+        { //modify later for friendly fire
+            if (hit.TryGetComponent(out Enemy enemy))
+            {
+                //deal damage to the enemy
+                enemy.TakeDamage(1);
+                break;
+            }
+        }
+    }
+    #endregion
+
+    #region UI Functions
     public void EnableMovement()
     {
-        if (movementPoints <= 0)
-        {
-            Debug.Log("No movement points remaining!");
+        if (actionPoints <= 0)
+        { //add a UI warning for this later
+            Debug.Log("No action points remaining!");
             return;
         }
 
         selectedPath.Clear();
+        totalmovementcost = 0;
         currentPathIndex = 0;
 
         canMove = true;
         confirmMove = false;
-
-        Debug.Log("Movement enabled!");
     }
 
     public void ConfirmMovement()
     {
         if (selectedPath.Count == 0)
-        {
+        { //might not need as confirm only appears when path is selected
             Debug.Log("No movement path selected!");
             return;
         }
 
         canMove = false;
         confirmMove = true;
-
-        Debug.Log("Movement confirmed!");
     }
 
     public void Attack()
     {
-        if (movementPoints < attackCost)
-        {
-            Debug.Log("Not enough movement points to attack!");
+        if (actionPoints < attackCost)
+        { //add a UI warning for this later
+            Debug.Log("Not enough action points to attack!");
             return;
         }
 
@@ -310,68 +339,29 @@ public class CharacterController : MonoBehaviour
         confirmAttack = false;
 
         selectedAttackTile = null;
-
-        Debug.Log("Attack Mode Enabled! Select a direction.");
     }
 
     public void AttackConfirm()
     {
         if (!canAttack || selectedAttackTile == null)
-        {
+        { //might not need as confirm only appears when direction is selected
             Debug.Log("No attack direction selected!");
             return;
         }
 
-        // Consume movement points
-        movementPoints -= attackCost;
+        // Consume action points
+        actionPoints -= attackCost;
 
         // Execute attack
         PerformAttack(selectedAttackTile);
 
         // Reset attack selection
-        selectedAttackTile.GetComponent<Renderer>().material.color = Color.white;
+        selectedAttackTile.resetHighlight();
 
         selectedAttackTile = null;
 
         canAttack = false;
         confirmAttack = false;
-
-        Debug.Log("Attack completed!");
-        Debug.Log("Remaining movement points: " + movementPoints);
-    }
-
-    void PerformAttack(GridTile targetTile)
-    {
-        Debug.Log("Attacking tile: " + targetTile.gridPosition);
-
-        Vector3 attackPosition = targetTile.transform.position;
-
-        // Check for colliders occupying the target tile
-        Collider[] hits = Physics.OverlapBox(
-            attackPosition + Vector3.up * 1f,
-            new Vector3(0.4f, 1f, 0.4f)
-        );
-
-        bool enemyFound = false;
-
-        foreach (Collider hit in hits)
-        {
-            if (hit.TryGetComponent(out Enemy enemy))
-            {
-                enemy.TakeDamage(1);
-
-                Debug.Log("Enemy hit! Dealt 1 damage.");
-
-                enemyFound = true;
-                break;
-            }
-        }
-
-        if (!enemyFound)
-        {
-            Debug.Log("No enemy on this tile!");
-        }
-
     }
 
     public void EndTurn()
@@ -383,11 +373,10 @@ public class CharacterController : MonoBehaviour
         confirmAttack = false;
 
         selectedPath.Clear();
+        totalmovementcost = 0;
         currentPathIndex = 0;
 
-        TurnStart(); // Reset movement points for the next turn
-
-        Debug.Log("Turn ended!");
+        TurnStart(); // Reset action points for the next turn
     }
 
     public void CancelAction()
@@ -397,30 +386,28 @@ public class CharacterController : MonoBehaviour
             // Reset movement selection
             foreach (GridTile tile in selectedPath)
             {
-                tile.GetComponent<Renderer>().material.color = Color.white;
+                tile.resetHighlight();
             }
 
             selectedPath.Clear();
+            totalmovementcost = 0;
             currentPathIndex = 0;
 
             canMove = false;
             confirmMove = false;
-
-            Debug.Log("Movement canceled!");
         }
         else if (canAttack)
         {
             // Reset attack selection
             if (selectedAttackTile != null)
             {
-                selectedAttackTile.GetComponent<Renderer>().material.color = Color.white;
+                selectedAttackTile.resetHighlight();
                 selectedAttackTile = null;
             }
 
             canAttack = false;
             confirmAttack = false;
-
-            Debug.Log("Attack canceled!");
         }
     }
+    #endregion
 }

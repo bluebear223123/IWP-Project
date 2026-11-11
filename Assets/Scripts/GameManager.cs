@@ -24,6 +24,13 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    //for registering players into the game manager
+    public void RegisterPlayer(CharacterController player)
+    {
+        //add the player to the list of active characters [temp]
+        System.Array.Resize(ref activeCharacters, activeCharacters.Length + 1);
+        activeCharacters[activeCharacters.Length - 1] = player;
+    }
     
     public void EndTurn()
     {
