@@ -16,16 +16,11 @@ public class CameraMovement : MonoBehaviour
 
     private float currentVerticalAngle = 45f;
 
-    [Header("Pan Settings")]
-    public float panSpeed = 0.1f;
-
-    private Vector3 lastMousePosition;
 
     void Update()
     {
         RotateCamera();
         ZoomCamera();
-        //PanCamera();
     }
 
     void RotateCamera()
@@ -67,12 +62,6 @@ public class CameraMovement : MonoBehaviour
                 0f,
                 0f
             );
-
-            // cam.Rotate(
-            //     Vector3.right,
-            //     -vertical * rotationSpeed * 50f * Time.deltaTime,
-            //     Space.Self
-            // );
     }
 
     void ZoomCamera()
@@ -89,30 +78,6 @@ public class CameraMovement : MonoBehaviour
             distance = Mathf.Clamp(distance, minZoom, maxZoom);
 
             cam.localPosition = direction * distance;
-        }
-    }
-
-    void PanCamera()
-    {
-        if (Mouse.current.middleButton.wasPressedThisFrame)
-        {
-            lastMousePosition = Mouse.current.position.ReadValue();
-        }
-
-        if (Mouse.current.middleButton.isPressed)
-        {
-            Vector3 MouseValue = Mouse.current.position.ReadValue();
-            Vector3 delta = MouseValue - lastMousePosition;
-
-            Vector3 move = new Vector3(
-                -delta.x,
-                0,
-                -delta.y
-            ) * panSpeed;
-
-            transform.Translate(move, Space.Self);
-
-            lastMousePosition = MouseValue;
         }
     }
 }
