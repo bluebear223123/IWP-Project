@@ -7,7 +7,6 @@ public class GameManager : MonoBehaviour
 
 
     public CharacterController[] activeCharacters;
-    public Enemy[] activeEnemies;
 
     public int turnCounter = 0;
 
@@ -25,12 +24,7 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    // Update is called once per frame
-    void Update()
-    {
-       //handle the turn based system here
-
-    }
+    
     public void EndTurn()
     {
         StartCoroutine(HandleEndTurn());
@@ -38,10 +32,12 @@ public class GameManager : MonoBehaviour
 
     IEnumerator HandleEndTurn()
     {
+        //update the turn counter and UI
         turnCounter++;
-        UIManager.Instance.turnCounter.text = "Turn: " + turnCounter.ToString();
+        UIManager.Instance.UpdateTurnCounter(turnCounter);
+
         //handle enemy turns here
-        foreach (Enemy enemy in activeEnemies)
+        foreach (Enemy enemy in EnemyHandler.instance.enemies)
         {
             if (enemy != null)
             {

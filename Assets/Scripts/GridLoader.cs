@@ -64,6 +64,5 @@ public class GridLoader : MonoBehaviour
 
         //register the player and enemies in the game manager
         GameManager.Instance.activeCharacters = new CharacterController[] { playerController };
-        GameManager.Instance.activeEnemies = new Enemy[] { enemy1 };
     }
 }

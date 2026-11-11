@@ -3,12 +3,15 @@ using UnityEngine;
 
 public class UIManager : MonoBehaviour
 {
-    public static UIManager Instance;
+    public static UIManager Instance; //the instance
 
+    //might need to change this later for when theres multiple players to get the active controller
     public CharacterController playerController;  
 
-    public TMP_Text turnCounter;
+    //fields for getting references to the UI
+    [SerializeField] private TMP_Text turnCounter;
 
+    //for tracking if the player is moving or attacking
     private bool move = false;
     private bool attack = false;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -25,6 +28,16 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    //functions for updating UI
+    #region UI Update Functions
+    public void UpdateTurnCounter(int turn)
+    {
+        turnCounter.text = "Turn: " + turn.ToString();
+    }
+    #endregion
+
+    //functions for the buttons in the UI
+    #region Button Functions
     public void MoveBtn()
     {
         playerController.EnableMovement();
@@ -60,5 +73,8 @@ public class UIManager : MonoBehaviour
     public void CancelBtn()
     {
         playerController.CancelAction();
+        move = false;
+        attack = false;
     }
+    #endregion
 }
