@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEditor;
 
 public class Enemy : MonoBehaviour
 {
@@ -8,6 +9,9 @@ public class Enemy : MonoBehaviour
     [Header("Enemy Stats")]
     public EnemyStats enemyStats;
     public int health;
+    private int maxHealth => enemyStats.maxhealth;
+    private int actionPoints => enemyStats.totalActionPoints;
+    private int speed => enemyStats.speed;
 
     [Header("Enemy AI")]
     public Transform player;
@@ -19,19 +23,18 @@ public class Enemy : MonoBehaviour
     private GridTile currentTile;
     private bool isTakingTurn = false;
 
-void Start()
+    void Start()
     {
-        health = enemyStats.maxhealth;
+        health = maxHealth;
 
         // Register enemy with handler
-        EnemyHandler handler = EnemyHandler.instance;
-
-        if (handler != null)
+        if (EnemyHandler.instance != null)
         {
-            handler.RegisterEnemy(this);
+            EnemyHandler.instance.RegisterEnemy(this);
         }
     }
 
+    //getters and setters for the current tile and player reference
     public void SetCurrentTile(GridTile tile)
     {
         currentTile = tile;
@@ -47,9 +50,9 @@ void Start()
         player = playerTransform;
     }
 
+    //enemey turn logic
     public IEnumerator TakeTurn()
     {
-        Debug.Log("Enemy is taking its turn!");
         if (isTakingTurn || player == null || currentTile == null)
             yield break;
 
@@ -58,16 +61,12 @@ void Start()
         // Check whether player is within attack range
         if (IsPlayerInRange())
         {
-            Debug.Log("Enemy attacking!");
             AttackPlayer();
         }
         else
         {
-            Debug.Log("Enemy moving!");
             // Find available adjacent tiles
             List<GridTile> availableTiles = GetAvailableTiles();
-
-            
 
             if (availableTiles.Count > 0)
             {
@@ -84,6 +83,8 @@ void Start()
         isTakingTurn = false;
     }
 
+    #region Attacking
+    // Check if the player is within attack range
     bool IsPlayerInRange()
     {
         GridTile playerTile = player.GetComponent<CharacterController>().GetCurrentTile();
@@ -111,7 +112,9 @@ void Start()
         // Example:
         // player.GetComponent<PlayerHealth>().TakeDamage(attackDamage);
     }
+    #endregion
 
+    #region Movement
     List<GridTile> GetAvailableTiles()
     {
         List<GridTile> availableTiles = new List<GridTile>();
@@ -200,7 +203,10 @@ void Start()
 
         Debug.Log("Enemy moved to: " + currentTile.gridPosition);
     }
+    #endregion
 
+
+    // Health management
     public void TakeDamage(int damage)
     {
         health -= damage;
