@@ -13,23 +13,23 @@ public class GridTile : MonoBehaviour
 
     public bool IsWalkable => tileData.isWalkable;
 
-    public int MovementCost => tileData.movementCost;
+    public int ActionCost => tileData.actionCost;
 
-    // void Awake()
-    // {
-    //     tileRenderer = GetComponent<Renderer>();
-    //     originalColor = tileData.tileColor;
+    void Awake()
+    {
+        //save the original color of the tile [in case we want to revert it later]
+        tileRenderer = GetComponent<Renderer>();
+        originalColor = tileRenderer.material.color;
+    }
 
-    //     tileRenderer.material.color = originalColor;
-    // }
+    //for setting the highlight color of the tile when it is selected
+    public void SetHighlight(Color color)
+    {
+        tileRenderer.material.color = color;
+    }
 
-    // public void SetHighlight(Color color)
-    // {
-    //     tileRenderer.material.color = color;
-    // }
-
-    // public void ResetHighlight()
-    // {
-    //     tileRenderer.material.color = originalColor;
-    // }
+    public void ResetHighlight()
+    {
+        tileRenderer.material.color = originalColor;
+    }
 }
