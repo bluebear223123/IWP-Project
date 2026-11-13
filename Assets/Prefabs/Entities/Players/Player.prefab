@@ -127,5 +127,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 856e7e537cca7e242b1805d547d3a8cf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterController
+  maxHealth: 10
+  speed: 10
+  maxActionPoints: 4
   moveSpeed: 5
   YLock: 1
+  attackCost: 1
