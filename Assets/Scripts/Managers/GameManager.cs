@@ -67,6 +67,7 @@ public class GameManager : MonoBehaviour
 
     private IEnumerator IntiateCombat()
     {
+        Debug.Log(TurnOrder.Count);
         //set off the lock to prevent multi calls
         isBattling = true;
 

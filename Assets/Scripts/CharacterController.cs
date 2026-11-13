@@ -50,10 +50,7 @@ public class CharacterController : Entity
         MaxActionPoints = maxActionPoints;
 
         Health = MaxHealth;
-    }
 
-    void Start()
-    {
         // Register the player with the GameManager
         if (GameManager.Instance != null)
             GameManager.Instance.RegisterEntity(this);
@@ -75,6 +72,9 @@ public class CharacterController : Entity
         // Activate player control
         CanPerformAction = true;
         TurnEnd = false;
+
+        //set the UI to this active player
+        UIManager.Instance.playerController = this;
 
         // Reset Action points at the start of turn
         ActionPoints = MaxActionPoints;

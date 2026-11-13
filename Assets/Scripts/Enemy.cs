@@ -27,14 +27,10 @@ public class Enemy : Entity
         MaxActionPoints = enemyStats.totalActionPoints;
 
         Health = MaxHealth;
-    }
 
-    void Start()
-    {
         // Register enemy into the GameManager
         if (GameManager.Instance != null)
             GameManager.Instance.RegisterEntity(this);
-        
     }
 
     //getters and setters for the current tile and player reference

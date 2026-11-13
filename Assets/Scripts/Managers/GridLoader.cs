@@ -46,18 +46,25 @@ public class GridLoader : MonoBehaviour
     {
         GameObject player = Instantiate(playerPrefabs[0], new Vector3(14, 1, 14), Quaternion.identity);
         GameObject enemy = Instantiate(enemyPrefabs[0], new Vector3(0, 1, 0), Quaternion.identity);
+        GameObject player2 = Instantiate(playerPrefabs[1], new Vector3(13,1,13), Quaternion.identity);
+        GameObject enemy2 = Instantiate(enemyPrefabs[1], new Vector3(1, 1, 1), Quaternion.identity);
 
         CharacterController playerController = player.GetComponent<CharacterController>();
+        CharacterController playerController2 = player2.GetComponent<CharacterController>();
         Enemy enemy1 = enemy.GetComponent<Enemy>();
+        Enemy enemy2e = enemy2.GetComponent<Enemy>();
 
-        UIManager.Instance.playerController = playerController;
+
+        //UIManager.Instance.playerController = playerController;
 
         
 
         playerController.SetCurrentTile(GridParent.transform.GetChild(14 * 15 + 14).GetComponent<GridTile>());
+        playerController2.SetCurrentTile(GridParent.transform.GetChild(13 * 15 + 13).GetComponent<GridTile>());
         enemy1.SetCurrentTile(GridParent.transform.GetChild(0).GetComponent<GridTile>());
         enemy1.SetPlayer(player.transform);
-
+        enemy2e.SetCurrentTile(GridParent.transform.GetChild(1 * 15 + 1).GetComponent<GridTile>());
+        enemy2e.SetPlayer(player.transform);
 
         //set up complete so start combat[temp]
         GameManager.Instance.StartRound();
