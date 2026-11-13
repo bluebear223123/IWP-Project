@@ -1,0 +1,19 @@
+using UnityEngine;
+
+public class Entity : MonoBehaviour
+{
+    //parent class of all entities in the game [both player and enemies]
+
+
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Start()
+    {
+        
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+        
+    }
+}
