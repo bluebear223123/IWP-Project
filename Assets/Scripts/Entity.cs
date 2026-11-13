@@ -1,19 +1,17 @@
+using System.Collections;
 using UnityEngine;
 
-public class Entity : MonoBehaviour
+public abstract class Entity : MonoBehaviour
 {
-    //parent class of all entities in the game [both player and enemies]
+    //Parent class of all entities in the game [both player and enemies]
 
+    //general stats
+    private int MaxHealth;
+    private int Health;
+    private int Speed;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
+    //bools
+    private bool hasActed = false;
 
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
+    public abstract IEnumerator TurnTaken();
 }
