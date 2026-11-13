@@ -1,20 +1,16 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEditor;
 
-public class Enemy : MonoBehaviour
+public class Enemy : Entity
 {
     //reference to the enemy stats scriptable object
     [Header("Enemy Stats")]
     public EnemyStats enemyStats;
-    public int health;
-    private int maxHealth => enemyStats.maxhealth;
-    private int actionPoints => enemyStats.totalActionPoints;
-    private int speed => enemyStats.speed;
+
 
     [Header("Enemy AI")]
-    public Transform player;
+    public Transform player; // change this later for AI sake
     public int attackDamage = 10;
     public int attackRange = 1;
     public float moveSpeed = 3f;
@@ -23,15 +19,22 @@ public class Enemy : MonoBehaviour
     private GridTile currentTile;
     private bool isTakingTurn = false;
 
+    private void Awake()
+    {
+        //initalise the stats
+        MaxHealth = enemyStats.maxhealth;
+        Speed = enemyStats.speed;
+        ActionPoints = enemyStats.totalActionPoints;
+
+        Health = MaxHealth;
+    }
+
     void Start()
     {
-        health = maxHealth;
-
-        // Register enemy with handler
-        if (EnemyHandler.instance != null)
-        {
-            EnemyHandler.instance.RegisterEnemy(this);
-        }
+        // Register enemy into the GameManager
+        if (GameManager.Instance != null)
+            GameManager.Instance.RegisterEntity(this);
+        
     }
 
     //getters and setters for the current tile and player reference
@@ -51,7 +54,7 @@ public class Enemy : MonoBehaviour
     }
 
     //enemey turn logic
-    public IEnumerator TakeTurn()
+    public override IEnumerator TakeTurn()
     {
         if (isTakingTurn || player == null || currentTile == null)
             yield break;
@@ -209,16 +212,20 @@ public class Enemy : MonoBehaviour
     // Health management
     public void TakeDamage(int damage)
     {
-        health -= damage;
+        Health -= damage;
 
-        if (health <= 0)
+        if (Health <= 0)
         {
+            isDead = true;
             Die();
         }
     }
 
     public void Die()
     {
+        //deregister the object before destroying it
+        GameManager.Instance.DeRegisterEntity(this);
+
         Destroy(gameObject);
     }
 }

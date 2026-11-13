@@ -40,7 +40,7 @@ public class EnemyHandler : MonoBehaviour
     public void UpdateHealthUI()
     {
         if (enemies.Length > 0 && enemies[0] != null) {
-            healthText.text = "Enemy Health: " + enemies[0].health.ToString();
+            healthText.text = "Enemy Health: " + enemies[0].GetHealth().ToString();
         }
     }
 }

@@ -1,6 +1,5 @@
 using UnityEngine;
 using System.Collections;
-using NUnit.Framework;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -79,7 +78,7 @@ public class GameManager : MonoBehaviour
         while (isBattling)
         {
             //check if they are alive or not cleaned properly
-            TurnOrder.RemoveAll(e => e == null);
+            TurnOrder.RemoveAll(e => e == null || e.GetIsDead());
 
             //if there is nothing in the list then break
             if (TurnOrder.Count == 0)
@@ -112,6 +111,12 @@ public class GameManager : MonoBehaviour
 
                 //take the turn
                 yield return StartCoroutine(actingEntity.TakeTurn());
+
+                // Mark turn as completed
+                if (TurnOrder.Contains(actingEntity))
+                {
+                    actingEntity.SetHasActed(true);
+                }
 
                 //reset the current turn for the next cycle
                 CurrentTurn = null;

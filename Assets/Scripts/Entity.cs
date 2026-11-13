@@ -6,20 +6,26 @@ public abstract class Entity : MonoBehaviour
     //Parent class of all entities in the game [both player and enemies]
 
     //general stats
-    private int MaxHealth;
-    private int Health;
-    private int Speed;
+    protected int MaxHealth;
+    protected int Health;
+    protected int Speed;
+    protected int ActionPoints;
 
     //bools
     private bool hasActed = false;
+    protected bool isDead = false;
 
     public abstract IEnumerator TakeTurn();
 
-    //getter for has acted
+    //getters
     public bool GetHasActed() { return hasActed; }
 
-    //setter for has acted
-    public void SetHasActed(bool set) {  hasActed = set; }
-
     public int GetSpeed() { return Speed; }
+
+    public int GetHealth() { return Health; }
+
+    public bool GetIsDead() { return isDead; }
+
+    //setters
+    public void SetHasActed(bool set) { hasActed = set; }
 }
