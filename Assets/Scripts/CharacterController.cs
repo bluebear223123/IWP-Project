@@ -1,16 +1,21 @@
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using System.Collections.Generic;
 
-public class CharacterController : MonoBehaviour
+public class CharacterController : Entity
 {
     [Header("Character Stats")]
+    public CharacterStats characterStats;
     public int maxHealth = 10;
     public int speed = 5;
     public int maxActionPoints = 4;
 
-    private int actionPoints;
-    private int currentHealth;
+
+    //Turn bools
+    private bool CanPerformAction = false;
+    private bool TurnEnd = false;
+    
 
     [Header("Movement Settings")]
     public float moveSpeed = 5f;
@@ -37,27 +42,21 @@ public class CharacterController : MonoBehaviour
 
     private GridTile selectedAttackTile;
 
-    void Start()
+    private void Awake()
     {
-        TurnStart();
-        currentHealth = maxHealth;
+        //initalise the stats
+        MaxHealth = maxHealth;
+        Speed = speed;
+        MaxActionPoints = maxActionPoints;
 
-        // Register the player with the GameManager
-        GameManager.Instance.RegisterPlayer(this);
-
+        Health = MaxHealth;
     }
 
-    //intialise the stats for the character
-    // public void IntialiseStats
-    // {
-    //     //as of now empty [will fill when the stats system is implemented] <- cause saving through floors etc
-    // }
-
-    //temp as of now to reset the action points at the start of each turn
-    public void TurnStart()
+    void Start()
     {
-        //reset action points
-        actionPoints = maxActionPoints;
+        // Register the player with the GameManager
+        if (GameManager.Instance != null)
+            GameManager.Instance.RegisterEntity(this);
     }
 
     //getters and setters for setting the current tile the character is on
@@ -71,9 +70,30 @@ public class CharacterController : MonoBehaviour
         return currentTile;
     }
 
+    public override IEnumerator TakeTurn()
+    {
+        // Activate player control
+        CanPerformAction = true;
+        TurnEnd = false;
+
+        // Reset Action points at the start of turn
+        ActionPoints = MaxActionPoints;
+
+        // Wait until the player presses End Turn
+        while (!TurnEnd)
+        {
+            yield return null;
+        }
+
+        // Disable player controls
+        CanPerformAction = false;
+    }
 
     void Update()
     {
+        //dont let the player perform an action if not their turn
+        if (!CanPerformAction) return;
+
         // Player is selecting movement tiles
         if (canMove && !confirmMove)
         {
@@ -129,7 +149,7 @@ public class CharacterController : MonoBehaviour
             return false;
 
         // Check action point limit
-        if (totalmovementcost >= actionPoints)
+        if (totalmovementcost >= ActionPoints)
             return false;
 
         // Get the previous tile in the path
@@ -188,8 +208,8 @@ public class CharacterController : MonoBehaviour
             // Update current tile
             currentTile = targetTile;
 
-            // Consume one action point
-            actionPoints--;
+            // Consume action points
+            ActionPoints -= targetTile.ActionCost;
 
             //reset the tiles back to the original color
             targetTile.resetHighlight();
@@ -295,7 +315,9 @@ public class CharacterController : MonoBehaviour
     #region UI Functions
     public void EnableMovement()
     {
-        if (actionPoints <= 0)
+        if (!CanPerformAction) return;
+
+        if (ActionPoints <= 0)
         { //add a UI warning for this later
             Debug.Log("No action points remaining!");
             return;
@@ -311,6 +333,8 @@ public class CharacterController : MonoBehaviour
 
     public void ConfirmMovement()
     {
+        if (!CanPerformAction) return;
+
         if (selectedPath.Count == 0)
         { //might not need as confirm only appears when path is selected
             Debug.Log("No movement path selected!");
@@ -323,7 +347,9 @@ public class CharacterController : MonoBehaviour
 
     public void Attack()
     {
-        if (actionPoints < attackCost)
+        if (!CanPerformAction) return;
+
+        if (ActionPoints < attackCost)
         { //add a UI warning for this later
             Debug.Log("Not enough action points to attack!");
             return;
@@ -343,6 +369,8 @@ public class CharacterController : MonoBehaviour
 
     public void AttackConfirm()
     {
+        if (!CanPerformAction) return;
+
         if (!canAttack || selectedAttackTile == null)
         { //might not need as confirm only appears when direction is selected
             Debug.Log("No attack direction selected!");
@@ -350,7 +378,7 @@ public class CharacterController : MonoBehaviour
         }
 
         // Consume action points
-        actionPoints -= attackCost;
+        ActionPoints -= attackCost;
 
         // Execute attack
         PerformAttack(selectedAttackTile);
@@ -366,21 +394,42 @@ public class CharacterController : MonoBehaviour
 
     public void EndTurn()
     {
+        if (!CanPerformAction) return;
+
+        // Disable all player actions
         canMove = false;
         confirmMove = false;
         isMoving = false;
         canAttack = false;
         confirmAttack = false;
 
+        // Reset movement selection
+        foreach (GridTile tile in selectedPath)
+        {
+            if (tile != null)
+                tile.resetHighlight();
+        }
+
+        // Reset attack selection
+        if (selectedAttackTile != null)
+        {
+            selectedAttackTile.resetHighlight();
+            selectedAttackTile = null;
+        }
+
         selectedPath.Clear();
+
         totalmovementcost = 0;
         currentPathIndex = 0;
 
-        TurnStart(); // Reset action points for the next turn
+        // Signal the end of the player's turn
+        TurnEnd = true;
     }
 
     public void CancelAction()
     {
+        if (!CanPerformAction) return;
+
         if (canMove)
         {
             // Reset movement selection

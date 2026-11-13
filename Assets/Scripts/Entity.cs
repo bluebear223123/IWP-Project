@@ -7,8 +7,10 @@ public abstract class Entity : MonoBehaviour
 
     //general stats
     protected int MaxHealth;
-    protected int Health;
     protected int Speed;
+    protected int MaxActionPoints;
+
+    protected int Health;
     protected int ActionPoints;
 
     //bools

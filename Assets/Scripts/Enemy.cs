@@ -24,7 +24,7 @@ public class Enemy : Entity
         //initalise the stats
         MaxHealth = enemyStats.maxhealth;
         Speed = enemyStats.speed;
-        ActionPoints = enemyStats.totalActionPoints;
+        MaxActionPoints = enemyStats.totalActionPoints;
 
         Health = MaxHealth;
     }
