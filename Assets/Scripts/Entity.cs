@@ -13,11 +13,13 @@ public abstract class Entity : MonoBehaviour
     //bools
     private bool hasActed = false;
 
-    public abstract IEnumerator TurnTaken();
+    public abstract IEnumerator TakeTurn();
 
     //getter for has acted
     public bool GetHasActed() { return hasActed; }
 
     //setter for has acted
     public void SetHasActed(bool set) {  hasActed = set; }
+
+    public int GetSpeed() { return Speed; }
 }

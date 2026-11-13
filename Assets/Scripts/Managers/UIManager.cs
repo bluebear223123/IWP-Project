@@ -9,7 +9,7 @@ public class UIManager : MonoBehaviour
     public CharacterController playerController;  
 
     //fields for getting references to the UI
-    [SerializeField] private TMP_Text turnCounter;
+    [SerializeField] private TMP_Text roundCounter;
 
     //for tracking if the player is moving or attacking
     private bool move = false;
@@ -30,9 +30,9 @@ public class UIManager : MonoBehaviour
 
     //functions for updating UI
     #region UI Update Functions
-    public void UpdateTurnCounter(int turn)
+    public void UpdateRoundCounter(int round)
     {
-        turnCounter.text = "Turn: " + turn.ToString();
+        roundCounter.text = "Round: " + round.ToString();
     }
     #endregion
 
