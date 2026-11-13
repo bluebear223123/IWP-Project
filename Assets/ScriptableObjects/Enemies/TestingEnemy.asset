@@ -14,3 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyStats
   enemyName: Enemy
   maxhealth: 5
+  speed: 5
+  totalActionPoints: 0
