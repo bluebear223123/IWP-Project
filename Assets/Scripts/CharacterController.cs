@@ -459,4 +459,24 @@ public class CharacterController : Entity
         }
     }
     #endregion
+
+    //death and taking damage
+    public override void TakeDamage(int damage)
+    {
+        Health -= damage;
+
+        if (Health <= 0)
+        {
+            isDead = true;
+            Die();
+        }
+    }
+
+    public override void Die()
+    {   //as of now it is like this [to be edited in the future ]
+        //deregister the object before destroying it
+        GameManager.Instance.DeRegisterEntity(this);
+
+        Destroy(gameObject);
+    }
 }

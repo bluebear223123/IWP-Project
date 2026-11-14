@@ -17,7 +17,14 @@ public abstract class Entity : MonoBehaviour
     private bool hasActed = false;
     protected bool isDead = false;
 
+    //for taking their turn 
     public abstract IEnumerator TakeTurn();
+
+    //for taking damage and death
+    public abstract void TakeDamage(int damage);
+
+    public abstract void Die();
+
 
     //getters
     public bool GetHasActed() { return hasActed; }

@@ -206,7 +206,7 @@ public class Enemy : Entity
 
 
     // Health management
-    public void TakeDamage(int damage)
+    public override void TakeDamage(int damage)
     {
         Health -= damage;
 
@@ -217,7 +217,7 @@ public class Enemy : Entity
         }
     }
 
-    public void Die()
+    public override void Die()
     {
         //deregister the object before destroying it
         GameManager.Instance.DeRegisterEntity(this);
