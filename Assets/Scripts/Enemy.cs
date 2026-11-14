@@ -139,7 +139,7 @@ public class Enemy : Entity
             if (xDifference + zDifference != 1)
                 continue;
 
-            // Check if another enemy occupies this tile
+            // Check if another entity occupies this tile
             Collider[] hits = Physics.OverlapBox(
                 tile.transform.position + Vector3.up,
                 new Vector3(0.4f, 0.9f, 0.4f)
@@ -149,23 +149,15 @@ public class Enemy : Entity
 
             foreach (Collider hit in hits)
             {
-                Enemy otherEnemy = hit.GetComponentInParent<Enemy>();
+                Entity otherEntity = hit.GetComponentInParent<Entity>();
 
-                if (otherEnemy != null && otherEnemy != this)
+                if (otherEntity != null && otherEntity != this)
                 {
                     occupied = true;
                     break;
                 }
             }
 
-            // Check whether player occupies this tile
-            if (player != null)
-            {
-                GridTile playerTile = player.GetComponent<CharacterController>().GetCurrentTile();
-
-                if (tile == playerTile)
-                    occupied = true;
-            }
 
             if (!occupied)
             {

@@ -177,6 +177,29 @@ public class CharacterController : Entity
         if (selectedPath.Contains(tile))
             return false;
 
+        // Check if another entity occupies this tile
+        Collider[] hits = Physics.OverlapBox(
+            tile.transform.position + Vector3.up,
+            new Vector3(0.4f, 0.9f, 0.4f)
+        );
+
+        bool occupied = false;
+
+        foreach (Collider hit in hits)
+        {
+            Entity otherEntity = hit.GetComponentInParent<Entity>();
+
+            if (otherEntity != null && otherEntity != this)
+            {
+                occupied = true;
+                break;
+            }
+        }
+
+        //return false if occupied so cannot select that tile
+        if (occupied)
+            return false;
+
         //tile is valid, increase the total movment cost currently being used
         totalmovementcost += tile.ActionCost;
 
@@ -302,10 +325,11 @@ public class CharacterController : Entity
 
         foreach (Collider hit in hits)
         { //modify later for friendly fire
-            if (hit.TryGetComponent(out Enemy enemy))
+            if (hit.TryGetComponent(out Entity entity))
             {
-                //deal damage to the enemy
-                enemy.TakeDamage(1);
+                Debug.Log("Hit: " + entity.name); //testing
+                //deal damage to the target hit
+                entity.TakeDamage(1);
                 break;
             }
         }
