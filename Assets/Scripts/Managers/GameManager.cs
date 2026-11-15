@@ -110,6 +110,9 @@ public class GameManager : MonoBehaviour
 
                 //update the turn UI [to show active turn etc]
 
+                //toggle the indcator [activate it]
+                actingEntity.ToggleIndicator(true);
+
                 //take the turn
                 yield return StartCoroutine(actingEntity.TakeTurn());
 
@@ -118,6 +121,9 @@ public class GameManager : MonoBehaviour
                 {
                     actingEntity.SetHasActed(true);
                 }
+
+                //toggle the indcator [disable it]
+                actingEntity.ToggleIndicator(false);
 
                 //reset the current turn for the next cycle
                 CurrentTurn = null;

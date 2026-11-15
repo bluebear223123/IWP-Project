@@ -128,6 +128,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8f2655ed849af0d45bc64297572d9d08, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Enemy
+  indicator: {fileID: 7850041496886044246}
   enemyStats: {fileID: 11400000, guid: 03c4637fb67aea048b9d806b995bb8cb, type: 2}
   player: {fileID: 0}
   attackDamage: 10

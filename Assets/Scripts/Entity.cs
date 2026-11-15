@@ -5,6 +5,9 @@ public abstract class Entity : MonoBehaviour
 {
     //Parent class of all entities in the game [both player and enemies]
 
+    //for the indicator
+    [SerializeField] protected GameObject indicator;
+
     //general stats
     protected int MaxHealth;
     protected int Speed;
@@ -24,6 +27,9 @@ public abstract class Entity : MonoBehaviour
     public abstract void TakeDamage(int damage);
 
     public abstract void Die();
+
+    //for enabling and disabling the indicator
+    public void ToggleIndicator(bool toggle) { indicator.SetActive(toggle); }
 
 
     //getters

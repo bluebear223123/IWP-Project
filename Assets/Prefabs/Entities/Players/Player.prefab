@@ -240,6 +240,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 856e7e537cca7e242b1805d547d3a8cf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterController
+  indicator: {fileID: 3004728883723106400}
   characterStats: {fileID: 0}
   maxHealth: 10
   speed: 10
