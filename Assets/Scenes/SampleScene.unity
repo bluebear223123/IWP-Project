@@ -3047,10 +3047,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Enemy
       objectReference: {fileID: 0}
-    - target: {fileID: 3251897927808962260, guid: af4d35c50b50ca04699dfdd0d10d1d91, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -3067,10 +3063,6 @@ PrefabInstance:
     - target: {fileID: 1191959732162260050, guid: 91cf0c01c21ceff47afc1f775c32d9ba, type: 3}
       propertyPath: m_Name
       value: Player2
-      objectReference: {fileID: 0}
-    - target: {fileID: 1191959732162260050, guid: 91cf0c01c21ceff47afc1f775c32d9ba, type: 3}
-      propertyPath: m_IsActive
-      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8459198571490309027, guid: 91cf0c01c21ceff47afc1f775c32d9ba, type: 3}
       propertyPath: m_LocalPosition.x
@@ -3169,10 +3161,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Enemy2
       objectReference: {fileID: 0}
-    - target: {fileID: 6035071995844387094, guid: c09c5cac8d1c1074facfcbaf72fbbe7a, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -3186,10 +3174,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 5121454527471328459, guid: b23f2922f33788f4cba3a47fdb693652, type: 3}
-      propertyPath: speed
-      value: 10
-      objectReference: {fileID: 0}
     - target: {fileID: 6165157657564340362, guid: b23f2922f33788f4cba3a47fdb693652, type: 3}
       propertyPath: m_LocalPosition.x
       value: 9
@@ -3233,10 +3217,6 @@ PrefabInstance:
     - target: {fileID: 7990623229844936916, guid: b23f2922f33788f4cba3a47fdb693652, type: 3}
       propertyPath: m_Name
       value: Player
-      objectReference: {fileID: 0}
-    - target: {fileID: 7990623229844936916, guid: b23f2922f33788f4cba3a47fdb693652, type: 3}
-      propertyPath: m_IsActive
-      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
