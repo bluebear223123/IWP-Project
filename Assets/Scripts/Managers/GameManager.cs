@@ -68,6 +68,9 @@ public class GameManager : MonoBehaviour
     private IEnumerator IntiateCombat()
     {
         Debug.Log(TurnOrder.Count);
+        //set up the player's health
+        UIManager.Instance.SetupPlayerHealth(TurnOrder);
+
         //set off the lock to prevent multi calls
         isBattling = true;
 

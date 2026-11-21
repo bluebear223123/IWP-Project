@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.TextCore.Text;
 
 public class UIManager : MonoBehaviour
 {
@@ -27,7 +28,7 @@ public class UIManager : MonoBehaviour
     [SerializeField] private GameObject CharacterStatPrefab;
 
     //for keeping track of the Health objects that are spawn
-    
+    private Dictionary<Entity, CharacterStatUI> characterStatUI = new Dictionary<Entity, CharacterStatUI>();
 
     //for tracking if the player is moving or attacking
     private bool move = false;
@@ -90,6 +91,82 @@ public class UIManager : MonoBehaviour
             );
 
             turnOrderUI.Add(turnUI);
+        }
+    }
+
+    public void SetupPlayerHealth(List<Entity> EntityList)
+    {
+        // Clear existing UI elements
+        foreach (var ui in characterStatUI.Values)
+        {
+            Destroy(ui.gameObject);
+        }
+
+        characterStatUI.Clear();
+
+        foreach (Entity entity in EntityList)
+        {
+            // Only create UI for players
+            if (entity == null || entity.GetIsEnemy())
+                continue;
+
+            // Prevent duplicates
+            if (characterStatUI.ContainsKey(entity))
+                continue;
+
+            // Spawn prefab
+            GameObject newPlayer = Instantiate(
+                CharacterStatPrefab,
+                CharacterStatPanel
+            );
+
+            // Get the prefab script
+            CharacterStatUI playerUI =
+                newPlayer.GetComponent<CharacterStatUI>();
+
+            // Set up character information
+            playerUI.SetUp(
+                entity.GetName(),
+                entity.GetIcon(),
+                entity.GetMaxHealth(),
+                entity.GetMaxMana()
+            );
+
+            // Store the Entity and its corresponding UI
+            characterStatUI.Add(entity, playerUI);
+        }
+    }
+
+    public void UpdateCharacterHealth(Entity entity)
+    {
+        // Check if this entity has a UI
+        if (characterStatUI.TryGetValue(entity, out CharacterStatUI ui))
+        {
+            ui.UpdateHealth(
+                entity.GetMaxHealth(),
+                entity.GetHealth()
+            );
+        }
+    }
+
+    public void UpdateCharacterMana(Entity entity)
+    {
+        // Check if this entity has a UI
+        if (characterStatUI.TryGetValue(entity, out CharacterStatUI ui))
+        {
+            ui.UpdateMana(
+                entity.GetMaxMana(),
+                entity.GetMana()
+            );
+        }
+    }
+
+    public void UpdateCharacterStatus(Entity entity)
+    {
+        // Check if this entity has a UI
+        if (characterStatUI.TryGetValue(entity, out CharacterStatUI ui))
+        {
+            ui.ToggleDeadUI(entity.GetIsDead());
         }
     }
     #endregion

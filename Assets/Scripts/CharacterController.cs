@@ -530,9 +530,16 @@ public class CharacterController : Entity
     {
         Health -= damage;
 
+        //update the health UI
+        UIManager.Instance.UpdateCharacterHealth(this);
+
         if (Health <= 0)
         {
             isDead = true;
+
+            //update the status UI
+            UIManager.Instance.UpdateCharacterStatus(this);
+
             Die();
         }
     }

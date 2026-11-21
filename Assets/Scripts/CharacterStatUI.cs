@@ -25,6 +25,8 @@ public class CharacterStatUI : MonoBehaviour
         //update the stats
         UpdateHealth(MaxHealth, MaxHealth);
         UpdateMana(MaxMana, MaxMana);
+
+        ToggleDeadUI(false);
     }
 
     //update health only
