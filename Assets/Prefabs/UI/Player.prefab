@@ -224,6 +224,7 @@ GameObject:
   - component: {fileID: 4921673655878216682}
   - component: {fileID: 7529374979739992617}
   - component: {fileID: 8511328942198992385}
+  - component: {fileID: 943638530570208693}
   m_Layer: 5
   m_Name: Player
   m_TagString: Untagged
@@ -293,6 +294,25 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &943638530570208693
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2885953332128379321}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1d0cfa6e59c5eb34cb77a6e426f03947, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterStatUI
+  Name: {fileID: 4528592771162868972}
+  Icon: {fileID: 6356422157827930131}
+  HealthBar: {fileID: 3806294873185360346}
+  HealthAmt: {fileID: 2387644847865118907}
+  ManaBar: {fileID: 399212284653416702}
+  ManaAmt: {fileID: 4740617037113743866}
+  DeadPanel: {fileID: 1850815442126620210}
 --- !u!1 &3623115447436180463
 GameObject:
   m_ObjectHideFlags: 0

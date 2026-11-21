@@ -18,13 +18,21 @@ public class UIManager : MonoBehaviour
 
     //for keeping track of how many are there spawned
     private List<TurnOrderUI> turnOrderUI = new List<TurnOrderUI>();
-
     private const int MAX_TURN_DISPLAY = 6;
+
+    [Header("Player Info")]
+    //health stuff
+    [SerializeField] private RectTransform CharacterStatPanel;
+
+    [SerializeField] private GameObject CharacterStatPrefab;
+
+    //for keeping track of the Health objects that are spawn
+    
 
     //for tracking if the player is moving or attacking
     private bool move = false;
     private bool attack = false;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+
     void Awake()
     {
         //get the instance
