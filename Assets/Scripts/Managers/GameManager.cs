@@ -101,6 +101,8 @@ public class GameManager : MonoBehaviour
                 }
             }
 
+            UIManager.Instance.UpdateTurnOrder(GetUpcomingTurnOrder());
+
             //now check if the currentturn is null or not
             if (CurrentTurn != null)
             { //not null so perform turn
@@ -147,33 +149,28 @@ public class GameManager : MonoBehaviour
         isBattling = false;
     }
 
-
-    //for registering players into the game manager
-    public void RegisterPlayer(CharacterController player)
+    //for getting the upcoming turn order for the UI
+    private List<Entity> GetUpcomingTurnOrder()
     {
-        //add the player to the list of active characters [temp]
-        System.Array.Resize(ref activeCharacters, activeCharacters.Length + 1);
-        activeCharacters[activeCharacters.Length - 1] = player;
-    }
-    
-    public void EndTurn()
-    {
-        StartCoroutine(HandleEndTurn());
-    }
+        List<Entity> upcoming = new List<Entity>();
 
-    IEnumerator HandleEndTurn()
-    {
-        //update the turn counter and UI
-        turnCounter++;
-        //UIManager.Instance.UpdateTurnCounter(turnCounter);
+        // Find the first entity that hasn't acted
+        int startIndex = TurnOrder.FindIndex(
+            e => !e.GetHasActed()
+        );
 
-        //handle enemy turns here
-        foreach (Enemy enemy in EnemyHandler.instance.enemies)
+        // If everyone has acted, start from the beginning
+        if (startIndex == -1)
+            startIndex = 0;
+
+        // Build the circular turn order
+        for (int i = 0; i < TurnOrder.Count; i++)
         {
-            if (enemy != null)
-            {
-                yield return StartCoroutine(enemy.TakeTurn());
-            }
+            int index = (startIndex + i) % TurnOrder.Count;
+
+            upcoming.Add(TurnOrder[index]);
         }
+
+        return upcoming;
     }
 }

@@ -55,12 +55,15 @@ public class UIManager : MonoBehaviour
 
         turnOrderUI.Clear();
 
-        // Only display the first 6 characters
-        int displayCount = Mathf.Min(turnOrder.Count, MAX_TURN_DISPLAY);
+        // Check if there are any entities
+        if (turnOrder.Count == 0)
+            return;
 
-        for (int i = 0; i < displayCount; i++)
+        // Always create 6 slots
+        for (int i = 0; i < MAX_TURN_DISPLAY; i++)
         {
-            Entity character = turnOrder[i];
+            // Cycle through the turn order
+            Entity character = turnOrder[i % turnOrder.Count];
 
             // Spawn prefab
             GameObject newTurn = Instantiate(
@@ -72,10 +75,11 @@ public class UIManager : MonoBehaviour
             TurnOrderUI turnUI = newTurn.GetComponent<TurnOrderUI>();
 
             // Get character information
-            //turnUI.SetUp(
-            //    character.characterStats.characterName,
-            //    character.characterStats.characterIcon
-            //);
+            turnUI.SetUp(
+                character.GetIcon(),
+                character.GetName(),
+                character.GetIsEnemy()
+            );
 
             turnOrderUI.Add(turnUI);
         }
@@ -113,7 +117,6 @@ public class UIManager : MonoBehaviour
     public void EndTurn()
     {
         playerController.EndTurn();
-        GameManager.Instance.EndTurn();
     }
 
     public void CancelBtn()
