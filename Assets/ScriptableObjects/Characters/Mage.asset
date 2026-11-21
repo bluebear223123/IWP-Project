@@ -16,7 +16,7 @@ MonoBehaviour:
   Icon: {fileID: 21300000, guid: 39c30a7b8c6e4f54e9f5d9399d255c0e, type: 3}
   side: 0
   MaxHealth: 10
-  MaxMana: 0
+  MaxMana: 20
   BasePDamage: 0
   BaseMDamage: 0
   BaseDefense: 0

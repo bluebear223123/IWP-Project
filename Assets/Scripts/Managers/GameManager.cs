@@ -55,6 +55,9 @@ public class GameManager : MonoBehaviour
         {
             CurrentTurn = null;
         }
+
+        //force update turn order
+        UIManager.Instance.UpdateTurnOrder(GetUpcomingTurnOrder());
     }
 
     

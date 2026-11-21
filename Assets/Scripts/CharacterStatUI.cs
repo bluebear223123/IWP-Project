@@ -33,20 +33,20 @@ public class CharacterStatUI : MonoBehaviour
     public void UpdateHealth(int MaxHealth, int CurHealth)
     {
         //set the text
-        HealthAmt.text = MaxHealth + " / " + CurHealth;
+        HealthAmt.text = CurHealth + " / " + MaxHealth;
 
         //updadte the bar
-        HealthBar.fillAmount = CurHealth / MaxHealth;
+        HealthBar.fillAmount = (float)CurHealth / MaxHealth;
     }
 
     //update mana only
     public void UpdateMana(int MaxMana, int CurMana)
     {
         //set the text
-        ManaAmt.text = MaxMana + " / " + CurMana;
+        ManaAmt.text = CurMana + " / " + MaxMana;
 
         //updadte the bar
-        ManaBar.fillAmount = CurMana / MaxMana;
+        ManaBar.fillAmount = (float)CurMana / MaxMana;
     }
 
     public void ToggleDeadUI(bool dead) { DeadPanel.SetActive(dead); }
