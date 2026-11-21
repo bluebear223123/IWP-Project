@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
@@ -6,10 +7,19 @@ public class UIManager : MonoBehaviour
     public static UIManager Instance; //the instance
 
     //might need to change this later for when theres multiple players to get the active controller
-    public CharacterController playerController;  
+    public CharacterController playerController;
 
     //fields for getting references to the UI
+    [Header("Turn UI")]
     [SerializeField] private TMP_Text roundCounter;
+    [SerializeField] private RectTransform TurnOrderPanel;
+
+    [SerializeField] private GameObject TurnPrefab; //for spawning the turn order
+
+    //for keeping track of how many are there spawned
+    private List<TurnOrderUI> turnOrderUI = new List<TurnOrderUI>();
+
+    private const int MAX_TURN_DISPLAY = 6;
 
     //for tracking if the player is moving or attacking
     private bool move = false;
@@ -33,6 +43,42 @@ public class UIManager : MonoBehaviour
     public void UpdateRoundCounter(int round)
     {
         roundCounter.text = "Round: " + round.ToString();
+    }
+
+    public void UpdateTurnOrder(List<Entity> turnOrder)
+    {
+        // Clear previous turn order UI
+        foreach (TurnOrderUI item in turnOrderUI)
+        {
+            Destroy(item.gameObject);
+        }
+
+        turnOrderUI.Clear();
+
+        // Only display the first 6 characters
+        int displayCount = Mathf.Min(turnOrder.Count, MAX_TURN_DISPLAY);
+
+        for (int i = 0; i < displayCount; i++)
+        {
+            Entity character = turnOrder[i];
+
+            // Spawn prefab
+            GameObject newTurn = Instantiate(
+                TurnPrefab,
+                TurnOrderPanel
+            );
+
+            // Get the prefab script
+            TurnOrderUI turnUI = newTurn.GetComponent<TurnOrderUI>();
+
+            // Get character information
+            //turnUI.SetUp(
+            //    character.characterStats.characterName,
+            //    character.characterStats.characterIcon
+            //);
+
+            turnOrderUI.Add(turnUI);
+        }
     }
     #endregion
 
