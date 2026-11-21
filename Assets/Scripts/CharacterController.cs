@@ -6,7 +6,6 @@ using UnityEngine.InputSystem;
 public class CharacterController : Entity
 {
     [Header("Character Stats")]
-    public CharacterStats characterStats;
     public int maxHealth = 10;
     public int speed = 5;
     public int maxActionPoints = 4;
@@ -44,12 +43,7 @@ public class CharacterController : Entity
 
     private void Awake()
     {
-        //initalise the stats
-        MaxHealth = maxHealth;
-        Speed = speed;
-        MaxActionPoints = maxActionPoints;
-
-        Health = MaxHealth;
+        InitaiseData();
 
         // Register the player with the GameManager
         if (GameManager.Instance != null)

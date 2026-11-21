@@ -1994,6 +1994,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UIManager
   playerController: {fileID: 0}
   roundCounter: {fileID: 766753195}
+  TurnOrderPanel: {fileID: 0}
+  TurnPrefab: {fileID: 0}
 --- !u!1 &1356287233
 GameObject:
   m_ObjectHideFlags: 0

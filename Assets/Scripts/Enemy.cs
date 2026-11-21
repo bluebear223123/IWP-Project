@@ -4,11 +4,6 @@ using UnityEngine;
 
 public class Enemy : Entity
 {
-    //reference to the enemy stats scriptable object
-    [Header("Enemy Stats")]
-    public EnemyStats enemyStats;
-
-
     [Header("Enemy AI")]
     public Transform player; // change this later for AI sake
     public int attackDamage = 10;
@@ -21,12 +16,8 @@ public class Enemy : Entity
 
     private void Awake()
     {
-        //initalise the stats
-        MaxHealth = enemyStats.maxhealth;
-        Speed = enemyStats.speed;
-        MaxActionPoints = enemyStats.totalActionPoints;
-
-        Health = MaxHealth;
+        InitaiseData();
+        Debug.Log(MaxHealth + " " + Name);
 
         // Register enemy into the GameManager
         if (GameManager.Instance != null)

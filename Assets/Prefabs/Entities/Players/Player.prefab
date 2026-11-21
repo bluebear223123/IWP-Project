@@ -241,7 +241,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterController
   indicator: {fileID: 3004728883723106400}
-  characterStats: {fileID: 0}
+  stats: {fileID: 11400000, guid: 8d8660d0043b6c646b7a8e1ffefada0f, type: 2}
   maxHealth: 10
   speed: 10
   maxActionPoints: 4
