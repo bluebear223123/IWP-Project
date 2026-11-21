@@ -14,7 +14,10 @@ public class CharacterController : Entity
     //Turn bools
     private bool CanPerformAction = false;
     private bool TurnEnd = false;
-    
+
+    //action bools
+    private bool moving = false;
+    private bool attacking = false;
 
     [Header("Movement Settings")]
     public float moveSpeed = 5f;
@@ -120,7 +123,11 @@ public class CharacterController : Entity
             {
                 if (hit.collider.TryGetComponent(out GridTile tile))
                 {
-                    if (IsValidNextTile(tile))
+                    if (selectedPath.Contains(tile))
+                    {
+                        UndoPath(tile);
+                    }
+                    else if (IsValidNextTile(tile))
                     {
                         selectedPath.Add(tile);
 
@@ -133,6 +140,32 @@ public class CharacterController : Entity
                     }
                 }
             }
+        }
+    }
+
+    //for undoing the action when clicking on a tile that already exists
+    void UndoPath(GridTile tile)
+    {
+        // Find the index of the clicked tile
+        int index = selectedPath.IndexOf(tile);
+
+        // Check if the tile exists in the path
+        if (index == -1)
+            return;
+
+        // Remove the clicked tile and everything after it
+        for (int i = selectedPath.Count - 1; i >= index; i--)
+        {
+            GridTile removedTile = selectedPath[i];
+
+            // Remove highlight
+            removedTile.resetHighlight();
+
+            // Recalculate movement cost
+            totalmovementcost -= removedTile.ActionCost;
+
+            // Remove from path
+            selectedPath.RemoveAt(i);
         }
     }
 
@@ -270,7 +303,7 @@ public class CharacterController : Entity
                         // Remove previous highlight if necessary
                         if (selectedAttackTile != null)
                         {
-                            selectedAttackTile.setHighlight(Color.white);
+                            selectedAttackTile.resetHighlight();
                         }
 
                         selectedAttackTile = tile;
@@ -335,6 +368,10 @@ public class CharacterController : Entity
     {
         if (!CanPerformAction) return;
 
+        if (moving) return; //lock if the player already clicked moving
+
+        moving = true; //set it to true to ensure only one moving operation is being performed
+
         if (ActionPoints <= 0)
         { //add a UI warning for this later
             Debug.Log("No action points remaining!");
@@ -361,11 +398,16 @@ public class CharacterController : Entity
 
         canMove = false;
         confirmMove = true;
+        moving = false;
     }
 
     public void Attack()
     {
         if (!CanPerformAction) return;
+
+        if (attacking) return; //lock attacking so that does not double call the attacking
+
+        attacking = true;
 
         if (ActionPoints < attackCost)
         { //add a UI warning for this later
@@ -408,6 +450,7 @@ public class CharacterController : Entity
 
         canAttack = false;
         confirmAttack = false;
+        attacking = false;
     }
 
     public void EndTurn()
@@ -475,6 +518,10 @@ public class CharacterController : Entity
             canAttack = false;
             confirmAttack = false;
         }
+
+        //reset at canacel so that it would not get stuck
+        moving = false;
+        attacking = false;
     }
     #endregion
 
