@@ -73,6 +73,9 @@ public class CharacterController : Entity
         //set the UI to this active player
         UIManager.Instance.playerController = this;
 
+        //move the camera to this active player
+        CameraMovement.Instance.SetTarget(this.transform);
+
         // Reset Action points at the start of turn
         ActionPoints = MaxActionPoints;
 

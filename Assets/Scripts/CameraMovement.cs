@@ -3,6 +3,9 @@ using UnityEngine.InputSystem;
 
 public class CameraMovement : MonoBehaviour
 {
+    //instance of the camera
+    public static CameraMovement Instance;
+
     [Header("Camera Settings")]
     public Transform cam;
     public float rotationSpeed = 5f;
@@ -17,51 +20,82 @@ public class CameraMovement : MonoBehaviour
     private float currentVerticalAngle = 45f;
 
 
+    [Header("Following Settings")]
+    public float followSpeed = 5f;
+    private Transform target;
+
+    void Awake()
+    {
+        Instance = this;
+    }
+
     void Update()
     {
         RotateCamera();
         ZoomCamera();
     }
 
+    void LateUpdate()
+    {
+        FollowTarget();
+    }
+
+    // Called when a new player's turn begins
+    public void SetTarget(Transform newTarget)
+    {
+        target = newTarget;
+    }
+
+    void FollowTarget()
+    {
+        if (target == null)
+            return;
+
+        Vector3 targetPosition = target.position;
+
+        transform.position = Vector3.Lerp(
+            transform.position,
+            targetPosition,
+            followSpeed * Time.deltaTime
+        );
+    }
+
     void RotateCamera()
     {
         float horizontal = 0f;
-            float vertical = 0f;
+        float vertical = 0f;
 
-            if (Keyboard.current.aKey.isPressed)
-                horizontal = 1f;
+        if (Keyboard.current.aKey.isPressed)
+            horizontal = 1f;
 
-            if (Keyboard.current.dKey.isPressed)
-                horizontal = -1f;
+        if (Keyboard.current.dKey.isPressed)
+            horizontal = -1f;
 
-            if (Keyboard.current.wKey.isPressed)
-                vertical = -1f;
+        if (Keyboard.current.wKey.isPressed)
+            vertical = -1f;
 
-            if (Keyboard.current.sKey.isPressed)
-                vertical = 1f;
+        if (Keyboard.current.sKey.isPressed)
+            vertical = 1f;
 
-            //horizontal rotation
-            transform.Rotate(
-                Vector3.up,
-                horizontal * rotationSpeed * 50f * Time.deltaTime,
-                Space.World
-            );
+        transform.Rotate(
+            Vector3.up,
+            horizontal * rotationSpeed * 50f * Time.deltaTime,
+            Space.World
+        );
 
+        currentVerticalAngle += vertical * rotationSpeed * 50f * Time.deltaTime;
 
-            //vertical rotation
-            currentVerticalAngle += vertical * rotationSpeed * 50f * Time.deltaTime;
+        currentVerticalAngle = Mathf.Clamp(
+            currentVerticalAngle,
+            minVerticalAngle,
+            maxVerticalAngle
+        );
 
-            currentVerticalAngle = Mathf.Clamp(
-                currentVerticalAngle,
-                minVerticalAngle,
-                maxVerticalAngle
-            );
-
-            cam.localRotation = Quaternion.Euler(
-                currentVerticalAngle,
-                0f,
-                0f
-            );
+        cam.localRotation = Quaternion.Euler(
+            currentVerticalAngle,
+            0f,
+            0f
+        );
     }
 
     void ZoomCamera()
