@@ -7,8 +7,13 @@ public class UIManager : MonoBehaviour
 {
     public static UIManager Instance; //the instance
 
-    //might need to change this later for when theres multiple players to get the active controller
+    //for getting the active player
     public CharacterController playerController;
+
+    //buttons for choices [to turn off and on]
+    [Header("Panels for selection")]
+    [SerializeField] private GameObject ChoicePanel;
+    [SerializeField] private GameObject ConfirmPanel;
 
     //fields for getting references to the UI
     [Header("Turn UI")]
@@ -45,6 +50,10 @@ public class UIManager : MonoBehaviour
         {
             Destroy(gameObject);
         }
+
+        //set the action panel to true and the options to false
+        ChoicePanel.SetActive(true);
+        ConfirmPanel.SetActive(false);
     }
 
     //functions for updating UI
@@ -211,4 +220,19 @@ public class UIManager : MonoBehaviour
         attack = false;
     }
     #endregion
+
+    //helper functions to toggle action or confirmation
+    public void ToggleConfirmation()
+    {
+        //set the panels to false and true
+        ChoicePanel.SetActive(false);
+        ConfirmPanel.SetActive(true);
+    }
+
+    public void ToggleAction()
+    {
+        //set the panels to false and true
+        ChoicePanel.SetActive(true);
+        ConfirmPanel.SetActive(false);
+    }
 }

@@ -381,6 +381,8 @@ public class CharacterController : Entity
             return;
         }
 
+        UIManager.Instance.ToggleConfirmation();
+
         selectedPath.Clear();
         totalmovementcost = 0;
         currentPathIndex = 0;
@@ -398,6 +400,8 @@ public class CharacterController : Entity
             Debug.Log("No movement path selected!");
             return;
         }
+
+        UIManager.Instance.ToggleAction();
 
         canMove = false;
         confirmMove = true;
@@ -424,6 +428,8 @@ public class CharacterController : Entity
             return;
         }
 
+        UIManager.Instance.ToggleConfirmation();
+
         canAttack = true;
         confirmAttack = false;
 
@@ -439,6 +445,8 @@ public class CharacterController : Entity
             Debug.Log("No attack direction selected!");
             return;
         }
+
+        UIManager.Instance.ToggleAction();
 
         // Consume action points
         ActionPoints -= attackCost;
@@ -521,6 +529,8 @@ public class CharacterController : Entity
             canAttack = false;
             confirmAttack = false;
         }
+
+        UIManager.Instance.ToggleAction();
 
         //reset at canacel so that it would not get stuck
         moving = false;
