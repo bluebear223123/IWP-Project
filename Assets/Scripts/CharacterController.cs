@@ -287,7 +287,7 @@ public class CharacterController : Entity
                     if (validAttackTiles.Contains(tile))
                     {
                         // Reset previous preview
-                        ResetAttackPreview();
+                        ReselectAttack();
 
                         selectedAttackTile = tile;
 
@@ -311,6 +311,23 @@ public class CharacterController : Entity
                 }
             }
         }
+    }
+
+    void ReselectAttack()
+    {
+        foreach (GridTile tile in validAttackTiles)
+        {
+            if (tile != null)
+                tile.setHighlight(Color.red);
+        }
+
+        foreach (GridTile tile in affectedAttackTiles)
+        {
+            if (tile != null)
+                tile.setHighlight(Color.red);
+        }
+
+        affectedAttackTiles.Clear();
     }
 
     void ResetAttackPreview()
@@ -574,11 +591,7 @@ public class CharacterController : Entity
         else if (canAttack)
         {
             // Reset attack selection
-            if (selectedAttackTile != null)
-            {
-                selectedAttackTile.resetHighlight();
-                selectedAttackTile = null;
-            }
+            ResetAttackPreview();
 
             canAttack = false;
             confirmAttack = false;
