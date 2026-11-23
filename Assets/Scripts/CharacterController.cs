@@ -5,12 +5,6 @@ using UnityEngine.InputSystem;
 
 public class CharacterController : Entity
 {
-    [Header("Character Stats")]
-    public int maxHealth = 10;
-    public int speed = 5;
-    public int maxActionPoints = 4;
-
-
     //Turn bools
     private bool CanPerformAction = false;
     private bool TurnEnd = false;
@@ -23,10 +17,8 @@ public class CharacterController : Entity
     public float moveSpeed = 5f;
     public float YLock = 1f;
 
-
     //for movement states
     private List<GridTile> selectedPath = new List<GridTile>();
-
 
     private bool canMove = false;
     private bool confirmMove = false;
@@ -35,8 +27,11 @@ public class CharacterController : Entity
     private int currentPathIndex = 0;
     private int totalmovementcost = 0;
 
-    [Header("Attack Settings")]
-    public int attackCost = 1;
+    //attack stuff
+    private AttackData selectedAttack;
+
+    private List<GridTile> validAttackTiles = new List<GridTile>();
+    private List<GridTile> affectedAttackTiles = new List<GridTile>();
 
     private bool canAttack = false;
     private bool confirmAttack = false;
@@ -282,35 +277,60 @@ public class CharacterController : Entity
         if (Mouse.current.leftButton.wasPressedThisFrame)
         {
             Ray ray = Camera.main.ScreenPointToRay(
-                Mouse.current.position.ReadValue()
-            );
+                Mouse.current.position.ReadValue());
 
             if (Physics.Raycast(ray, out RaycastHit hit))
             {
                 if (hit.collider.TryGetComponent(out GridTile tile))
                 {
-                    if (IsValidAttackTile(tile))
+                    // Check if the selected tile is valid
+                    if (validAttackTiles.Contains(tile))
                     {
-                        // Remove previous highlight if necessary
-                        if (selectedAttackTile != null)
-                        {
-                            selectedAttackTile.resetHighlight();
-                        }
+                        // Reset previous preview
+                        ResetAttackPreview();
 
                         selectedAttackTile = tile;
 
-                        // Highlight selected attack tile
-                        tile.setHighlight(Color.red);
+                        // Calculate affected area
+                        affectedAttackTiles =
+                            AttackHandler.GetAffectedTiles(
+                                this,
+                                selectedAttack,
+                                selectedAttackTile);
+
+                        // Highlight affected tiles green
+                        foreach (GridTile affectedTile in affectedAttackTiles)
+                        {
+                            affectedTile.setHighlight(Color.green);
+                        }
                     }
                     else
                     {
-                        Debug.Log("Invalid attack direction!");
+                        Debug.Log("Invalid attack position!");
                     }
                 }
             }
         }
     }
 
+    void ResetAttackPreview()
+    {
+        foreach (GridTile tile in validAttackTiles)
+        {
+            if (tile != null)
+                tile.resetHighlight();
+        }
+
+        foreach (GridTile tile in affectedAttackTiles)
+        {
+            if (tile != null)
+                tile.resetHighlight();
+        }
+
+        affectedAttackTiles.Clear();
+    }
+
+    //might not need this no more
     bool IsValidAttackTile(GridTile tile)
     {
         if (tile == null || currentTile == null)
@@ -361,13 +381,13 @@ public class CharacterController : Entity
 
         if (moving) return; //lock if the player already clicked moving
 
-        moving = true; //set it to true to ensure only one moving operation is being performed
-
         if (ActionPoints <= 0)
         { //add a UI warning for this later
             Debug.Log("No action points remaining!");
             return;
         }
+
+        moving = true; //set it to true to ensure only one moving operation is being performed
 
         UIManager.Instance.ToggleConfirmation();
 
@@ -402,11 +422,9 @@ public class CharacterController : Entity
 
         if (attacking) return; //lock attacking so that does not double call the attacking
 
-        attacking = true;
-
-        if (ActionPoints < attackCost)
-        { //add a UI warning for this later
-            Debug.Log("Not enough action points to attack!");
+        if (ActionPoints <= 0)
+        {
+            Debug.Log("No action points remaining!");
             return;
         }
 
@@ -414,6 +432,41 @@ public class CharacterController : Entity
         {
             Debug.Log("Cannot attack while moving!");
             return;
+        }
+
+        attacking = true;
+
+        //change this to for selection
+        SelectAttack(Attacks[0]);
+    }
+
+    public void SelectAttack(AttackData attack)
+    {
+        if (attack == null) return;
+
+        // Check action points cost
+        if (ActionPoints < attack.ActionPointCost)
+        {
+            Debug.Log("Not enough Action Points!");
+            return;
+        }
+
+        // Check mana cost
+        if (Mana < attack.ManaCost)
+        {
+            Debug.Log("Not enought Mana!");
+            return;
+        }
+
+        selectedAttack = attack;
+
+        // Calculate valid targeting tiles
+        validAttackTiles = AttackHandler.GetValidAttackTiles(this, selectedAttack);
+
+        // Highlight valid targeting tiles
+        foreach (GridTile tile in validAttackTiles)
+        {
+            tile.setHighlight(Color.red);
         }
 
         UIManager.Instance.ToggleConfirmation();
@@ -428,24 +481,37 @@ public class CharacterController : Entity
     {
         if (!CanPerformAction) return;
 
-        if (!canAttack || selectedAttackTile == null)
-        { //might not need as confirm only appears when direction is selected
-            Debug.Log("No attack direction selected!");
+        if (selectedAttack == null || selectedAttackTile == null)
             return;
-        }
 
+        // checking here again
+        if (ActionPoints < selectedAttack.ActionPointCost)
+            return;
+
+        if (Mana < selectedAttack.ManaCost)
+            return;
+
+        // togle the UI
         UIManager.Instance.ToggleAction();
 
-        // Consume action points
-        ActionPoints -= attackCost;
+        // Consume AP
+        ActionPoints -= selectedAttack.ActionPointCost;
 
         // Execute attack
-        PerformAttack(selectedAttackTile);
+        AttackHandler.PerformAttack(
+            this,
+            selectedAttack,
+            affectedAttackTiles);
 
-        // Reset attack selection
-        selectedAttackTile.resetHighlight();
+        // Reset highlighting
+        ResetAttackPreview();
 
+        // Reset attack variables
+        selectedAttack = null;
         selectedAttackTile = null;
+
+        validAttackTiles.Clear();
+        affectedAttackTiles.Clear();
 
         canAttack = false;
         confirmAttack = false;
@@ -531,7 +597,7 @@ public class CharacterController : Entity
     {
         Health -= damage;
 
-        //update the health UI
+        // update the health UI
         UIManager.Instance.UpdateCharacterHealth(this);
 
         if (Health <= 0)

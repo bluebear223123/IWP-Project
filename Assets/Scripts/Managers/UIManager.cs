@@ -219,6 +219,11 @@ public class UIManager : MonoBehaviour
         move = false;
         attack = false;
     }
+
+    public void AttackSelectedBtn()
+    {
+
+    }
     #endregion
 
     //helper functions to toggle action or confirmation
@@ -234,5 +239,16 @@ public class UIManager : MonoBehaviour
         //set the panels to false and true
         ChoicePanel.SetActive(true);
         ConfirmPanel.SetActive(false);
+    }
+
+    public void ToggleAttackSelection(List<AttackData> data)
+    {
+        // toggle the attack selection screen
+        //turn off the other panels and turn this one on
+
+
+        //initalise the nodes for the attack selection
+
+
     }
 }
