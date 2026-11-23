@@ -1,3 +1,5 @@
+using NUnit.Framework;
+using System.Collections.Generic;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "EntityStats", menuName = "Entities/EntityStats")]
@@ -23,7 +25,7 @@ public class EntityStats : ScriptableObject
 
 
     //prob can add a list here for passive skills / abilities [attacks] <- use scriptable obj for it?
-
+    public List<AttackData> Attacks = new List<AttackData>();
 }
 
 public enum Side
