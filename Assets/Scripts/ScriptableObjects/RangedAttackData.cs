@@ -10,10 +10,10 @@ public class RangedAttackData : AttackData
     public int PierceCount;
 
     //range
-    public int MaxRange;
+    public int MaxRange = 5;
 
     //aoe 
-    public Vector2Int AOEarea;
+    public Vector2Int AOEarea = new Vector2Int(1, 1);
 }
 
 public enum RangedType 

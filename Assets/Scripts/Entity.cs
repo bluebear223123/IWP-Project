@@ -1,4 +1,6 @@
+using NUnit.Framework;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public abstract class Entity : MonoBehaviour
@@ -30,6 +32,14 @@ public abstract class Entity : MonoBehaviour
     private bool hasActed = false;
     protected bool isDead = false;
 
+    //for attacks
+    protected AttackHandler AttackHandler; //for accessing the manager class
+
+    protected List<AttackData> Attacks; //storing the attacks from the defualt
+
+    //for their position on their grid
+    protected GridTile currentTile;
+
     //for taking their turn 
     public abstract IEnumerator TakeTurn();
 
@@ -56,6 +66,12 @@ public abstract class Entity : MonoBehaviour
 
         Health = MaxHealth;
         Mana = MaxMana;
+
+        Attacks = stats.Attacks;
+    
+        //create a new attack handler
+        if (AttackHandler == null)
+            AttackHandler = new AttackHandler();
     }
 
 
@@ -70,7 +86,10 @@ public abstract class Entity : MonoBehaviour
     public string GetName() { return Name; }
     public Sprite GetIcon() { return Icon; }
     public bool GetIsEnemy() { return IsEnemy; }
+    public List<AttackData> GetAttacks() { return Attacks; }
+    public GridTile GetCurrentTile() { return currentTile; }
 
     //setters
     public void SetHasActed(bool set) { hasActed = set; }
+    public void SetCurrentTile(GridTile tile) { currentTile = tile; }
 }

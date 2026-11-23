@@ -11,7 +11,6 @@ public class Enemy : Entity
     public float moveSpeed = 3f;
 
     [Header("Movement")]
-    private GridTile currentTile;
     private bool isTakingTurn = false;
 
     private void Awake()
@@ -22,17 +21,6 @@ public class Enemy : Entity
         // Register enemy into the GameManager
         if (GameManager.Instance != null)
             GameManager.Instance.RegisterEntity(this);
-    }
-
-    //getters and setters for the current tile and player reference
-    public void SetCurrentTile(GridTile tile)
-    {
-        currentTile = tile;
-    }
-
-    public GridTile GetCurrentTile()
-    {
-        return currentTile;
     }
 
     public void SetPlayer(Transform playerTransform)

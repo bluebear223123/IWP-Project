@@ -25,7 +25,6 @@ public class CharacterController : Entity
 
 
     //for movement states
-    private GridTile currentTile;
     private List<GridTile> selectedPath = new List<GridTile>();
 
 
@@ -51,17 +50,6 @@ public class CharacterController : Entity
         // Register the player with the GameManager
         if (GameManager.Instance != null)
             GameManager.Instance.RegisterEntity(this);
-    }
-
-    //getters and setters for setting the current tile the character is on
-    public void SetCurrentTile(GridTile tile)
-    {
-        currentTile = tile;
-    }
-
-    public GridTile GetCurrentTile()
-    {
-        return currentTile;
     }
 
     public override IEnumerator TakeTurn()
