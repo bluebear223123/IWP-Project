@@ -514,6 +514,10 @@ public class CharacterController : Entity
         // Consume AP
         ActionPoints -= selectedAttack.ActionPointCost;
 
+        // Consume Mana
+        Mana -= selectedAttack.ManaCost;
+        UIManager.Instance.UpdateCharacterMana(this); //update the UI for mana consumption
+
         // Execute attack
         AttackHandler.PerformAttack(
             this,
