@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using static UnityEditor.Rendering.CameraUI;
 
 public class AttackHandler
 {
@@ -21,9 +22,10 @@ public class AttackHandler
 
         foreach (GridTile tile in allTiles)
         {
-            int distance =
-                Mathf.Abs(tile.gridPosition.x - currentTile.gridPosition.x) +
-                Mathf.Abs(tile.gridPosition.y - currentTile.gridPosition.y);
+            int dx = tile.gridPosition.x - currentTile.gridPosition.x;
+            int dz = tile.gridPosition.y - currentTile.gridPosition.y;
+
+            int distance = Mathf.Abs(dx) + Mathf.Abs(dz);
 
             if (attack is MeleeAttackData melee)
             {
@@ -33,9 +35,22 @@ public class AttackHandler
             }
             else if (attack is RangedAttackData ranged)
             {
-                // Ranged: select any tile within range
-                if (distance > 0 && distance <= ranged.MaxRange)
-                    validTiles.Add(tile);
+                if (ranged.RangedType == RangedType.Projectile)
+                {
+                    // Only allow cardinal directions
+                    bool isStraight =
+                        (dx == 0 && dz != 0) ||
+                        (dz == 0 && dx != 0);
+
+                    if (isStraight && distance <= ranged.MaxRange)
+                        validTiles.Add(tile);
+                }
+                else if (ranged.RangedType == RangedType.Lobbed)
+                {
+                    // Allow any tile within range
+                    if (distance > 0 && distance <= ranged.MaxRange)
+                        validTiles.Add(tile);
+                }
             }
         }
 
@@ -52,31 +67,18 @@ public class AttackHandler
 
         if (attack is MeleeAttackData melee)
         {
-            // Calculate melee attack area
-            // TODO: Calculate footprint based on direction
+            // Implement melee footprint later
             affectedTiles.Add(target);
         }
         else if (attack is RangedAttackData ranged)
         {
-            // Calculate ranged AoE around selected tile
-            int width = ranged.AOEarea.x;
-            int depth = ranged.AOEarea.y;
-
-            foreach (GridTile tile in
-                Object.FindObjectsByType<GridTile>(
-                    FindObjectsSortMode.None))
+            if (ranged.RangedType == RangedType.Projectile)
             {
-                int dx = Mathf.Abs(
-                    tile.gridPosition.x - target.gridPosition.x);
-
-                int dz = Mathf.Abs(
-                    tile.gridPosition.y - target.gridPosition.y);
-
-                if (dx <= (width - 1) / 2 &&
-                    dz <= (depth - 1) / 2)
-                {
-                    affectedTiles.Add(tile);
-                }
+                affectedTiles = GetStraightPath(attacker.GetCurrentTile(), target);
+            }
+            else if (ranged.RangedType == RangedType.Lobbed)
+            {
+                affectedTiles = GetLobbedArea(target, ranged.AOEarea);
             }
         }
 
@@ -104,5 +106,84 @@ public class AttackHandler
                 }
             }
         }
+    }
+
+
+    //helpers for getting ranged path
+    private List<GridTile> GetStraightPath(GridTile startTile, GridTile targetTile)
+    {
+        List<GridTile> path = new List<GridTile>();
+
+        if (startTile == null || targetTile == null)
+            return path;
+
+        Vector2Int start = startTile.gridPosition;
+        Vector2Int end = targetTile.gridPosition;
+
+        int dx = end.x - start.x;
+        int dz = end.y - start.y;
+
+        // Must be a straight line
+        if (dx != 0 && dz != 0)
+            return path;
+
+        int stepX = dx == 0 ? 0 : (dx > 0 ? 1 : -1);
+        int stepZ = dz == 0 ? 0 : (dz > 0 ? 1 : -1);
+
+        Vector2Int current = start;
+
+        while (current != end)
+        {
+            current += new Vector2Int(stepX, stepZ);
+
+            GridTile tile = FindTileAtPosition(current);
+
+            if (tile != null)
+                path.Add(tile);
+        }
+
+        return path;
+    }
+
+    private List<GridTile> GetLobbedArea(GridTile target, Vector2Int area)
+    {
+        List<GridTile> affectedTiles = new List<GridTile>();
+
+        GridTile[] allTiles = Object.FindObjectsByType<GridTile>(
+            FindObjectsSortMode.None);
+
+        int width = area.x;
+        int depth = area.y;
+
+        foreach (GridTile tile in allTiles)
+        {
+            int dx = Mathf.Abs(
+                tile.gridPosition.x - target.gridPosition.x);
+
+            int dz = Mathf.Abs(
+                tile.gridPosition.y - target.gridPosition.y);
+
+            if (dx <= (width - 1) / 2 &&
+                dz <= (depth - 1) / 2)
+            {
+                affectedTiles.Add(tile);
+            }
+        }
+
+        return affectedTiles;
+    }
+
+    private GridTile FindTileAtPosition(Vector2Int position)
+    {
+        GridTile[] allTiles = Object.FindObjectsByType<GridTile>(
+            FindObjectsSortMode.None);
+
+        foreach (GridTile tile in allTiles)
+        {
+            if (tile.gridPosition == position)
+                return tile;
+        }
+
+        return null;
     }
 }

@@ -323,8 +323,17 @@ public class CharacterController : Entity
 
         foreach (GridTile tile in affectedAttackTiles)
         {
-            if (tile != null)
-                tile.setHighlight(Color.red);
+            if (tile != null) 
+            { 
+                if (validAttackTiles.Contains(tile))
+                {
+                    tile.setHighlight(Color.red);
+                }
+                else
+                {
+                    tile.resetHighlight();
+                }
+            }
         }
 
         affectedAttackTiles.Clear();
