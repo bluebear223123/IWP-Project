@@ -12,14 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 492b18e7f065955469b02c8e05bd998c, type: 3}
   m_Name: Magic Bolt
   m_EditorClassIdentifier: Assembly-CSharp::RangedAttackData
-  Name: 
-  Description: 
-  DamageType: 0
-  BaseDamage: 0
+  Name: Magic Bolt
+  Description: Fires a magic bolt that flies in a straight line. It does 2 magic
+    damage and hits 1 target.
+  DamageType: 1
+  BaseDamage: 2
   CoolDown: 0
-  ActionPointCost: 0
-  ManaCost: 0
+  ActionPointCost: 1
+  ManaCost: 1
   RangedType: 0
-  PierceCount: 0
+  PierceCount: 1
   MaxRange: 5
   AOEarea: {x: 1, y: 1}

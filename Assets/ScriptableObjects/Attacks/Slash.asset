@@ -12,11 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 36a39dcf2720afe4699e75bf124123e9, type: 3}
   m_Name: Slash
   m_EditorClassIdentifier: Assembly-CSharp::MeleeAttackData
-  Name: 
-  Description: 
+  Name: Slash
+  Description: Slashes the square in front of the player doing 2 physical damage.
   DamageType: 0
-  BaseDamage: 0
+  BaseDamage: 2
   CoolDown: 0
-  ActionPointCost: 0
+  ActionPointCost: 1
   ManaCost: 0
-  AttackArea: {x: 1, y: 1}
+  AttackArea: {x: 1, y: 3}

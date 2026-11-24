@@ -12,14 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 492b18e7f065955469b02c8e05bd998c, type: 3}
   m_Name: Magic Bomb
   m_EditorClassIdentifier: Assembly-CSharp::RangedAttackData
-  Name: 
-  Description: 
-  DamageType: 0
-  BaseDamage: 0
-  CoolDown: 0
-  ActionPointCost: 0
-  ManaCost: 0
-  RangedType: 0
+  Name: Magic Bomb
+  Description: Toss a bomb of magic that does 8 magic damage to those that are caught
+    in it's range.
+  DamageType: 1
+  BaseDamage: 8
+  CoolDown: 1
+  ActionPointCost: 2
+  ManaCost: 4
+  RangedType: 1
   PierceCount: 0
-  MaxRange: 5
-  AOEarea: {x: 1, y: 1}
+  MaxRange: 8
+  AOEarea: {x: 3, y: 3}
