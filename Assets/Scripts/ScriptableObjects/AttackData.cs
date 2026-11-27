@@ -6,6 +6,7 @@ public abstract class AttackData : ScriptableObject
     //parent class as the base for all the attacks
     [Header("Attack Info")]
     public string Name;
+    public Sprite Targetting;
     [TextArea] public string Description;
 
     [Header("Stats")]

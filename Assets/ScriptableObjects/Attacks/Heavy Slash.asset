@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Heavy Slash
   m_EditorClassIdentifier: Assembly-CSharp::MeleeAttackData
   Name: Heavy Slash
+  Targetting: {fileID: 21300000, guid: 39c30a7b8c6e4f54e9f5d9399d255c0e, type: 3}
   Description: A heavy varient of the slash which deals 10 physcial damage in front
     of the user
   DamageType: 0

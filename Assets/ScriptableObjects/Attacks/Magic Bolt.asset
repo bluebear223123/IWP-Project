@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Magic Bolt
   m_EditorClassIdentifier: Assembly-CSharp::RangedAttackData
   Name: Magic Bolt
+  Targetting: {fileID: 21300000, guid: 39c30a7b8c6e4f54e9f5d9399d255c0e, type: 3}
   Description: Fires a magic bolt that flies in a straight line. It does 2 magic
     damage and hits 1 target.
   DamageType: 1
