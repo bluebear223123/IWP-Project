@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.TextCore.Text;
+using UnityEngine.UI;
 
 public class UIManager : MonoBehaviour
 {
@@ -29,11 +30,14 @@ public class UIManager : MonoBehaviour
     [Header("Player Info")]
     //health stuff
     [SerializeField] private RectTransform CharacterStatPanel;
-
     [SerializeField] private GameObject CharacterStatPrefab;
 
     //for keeping track of the Health objects that are spawn
     private Dictionary<Entity, CharacterStatUI> characterStatUI = new Dictionary<Entity, CharacterStatUI>();
+
+    [Header("Attack Skills")]
+    [SerializeField] private RectTransform AttackSkillPanel;
+    [SerializeField] private GameObject AttackSkillPrefab;
 
     //for tracking if the player is moving or attacking
     private bool move = false;
@@ -220,9 +224,10 @@ public class UIManager : MonoBehaviour
         attack = false;
     }
 
-    public void AttackSelectedBtn()
+    public void AttackSelectedBtn(AttackSkillUI attackUI)
     {
-
+        if (attackUI != null)
+            playerController.SelectAttack(attackUI.GetAttackData());
     }
     #endregion
 
@@ -232,6 +237,7 @@ public class UIManager : MonoBehaviour
         //set the panels to false and true
         ChoicePanel.SetActive(false);
         ConfirmPanel.SetActive(true);
+        AttackSkillPanel.gameObject.SetActive(false);
     }
 
     public void ToggleAction()
@@ -239,16 +245,33 @@ public class UIManager : MonoBehaviour
         //set the panels to false and true
         ChoicePanel.SetActive(true);
         ConfirmPanel.SetActive(false);
+        AttackSkillPanel.gameObject.SetActive(false);
     }
 
     public void ToggleAttackSelection(List<AttackData> data)
     {
         // toggle the attack selection screen
         //turn off the other panels and turn this one on
+        ChoicePanel.SetActive(false);
+        ConfirmPanel.SetActive(false);
+        AttackSkillPanel.gameObject.SetActive(true);
 
+        //clear the children inside this gameobject
+        foreach (Transform child in AttackSkillPanel)
+        {
+            Destroy(child.gameObject);
+        }
 
         //initalise the nodes for the attack selection
+        foreach (AttackData dataItem in data)
+        {
+            GameObject attack = Instantiate(AttackSkillPrefab, AttackSkillPanel);
 
+            AttackSkillUI attackSkill = attack.GetComponent<AttackSkillUI>();
+            Button attackButton = attack.GetComponent<Button>();
 
+            attackSkill.SetUpAttackSkill(dataItem);
+            attackButton.onClick.AddListener(() => AttackSelectedBtn(attackSkill));
+        }
     }
 }

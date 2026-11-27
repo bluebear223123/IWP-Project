@@ -463,7 +463,7 @@ public class CharacterController : Entity
         attacking = true;
 
         //change this to for selection
-        SelectAttack(Attacks[0]);
+        UIManager.Instance.ToggleAttackSelection(Attacks);
     }
 
     public void SelectAttack(AttackData attack)
