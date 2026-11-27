@@ -21,6 +21,6 @@ MonoBehaviour:
   ActionPointCost: 1
   ManaCost: 1
   RangedType: 0
-  PierceCount: 1
+  PierceCount: 0
   MaxRange: 5
   AOEarea: {x: 1, y: 1}

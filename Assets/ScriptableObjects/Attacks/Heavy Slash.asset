@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 36a39dcf2720afe4699e75bf124123e9, type: 3}
+  m_Name: Heavy Slash
+  m_EditorClassIdentifier: Assembly-CSharp::MeleeAttackData
+  Name: Heavy Slash
+  Description: A heavy varient of the slash which deals 10 physcial damage in front
+    of the user
+  DamageType: 0
+  BaseDamage: 10
+  CoolDown: 1
+  ActionPointCost: 2
+  ManaCost: 0
+  AttackArea: {x: 1, y: 1}
