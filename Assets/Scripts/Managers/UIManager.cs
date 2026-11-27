@@ -15,6 +15,7 @@ public class UIManager : MonoBehaviour
     [Header("Panels for selection")]
     [SerializeField] private GameObject ChoicePanel;
     [SerializeField] private GameObject ConfirmPanel;
+    [SerializeField] private GameObject AttackSelectPanel;
 
     //fields for getting references to the UI
     [Header("Turn UI")]
@@ -58,6 +59,7 @@ public class UIManager : MonoBehaviour
         //set the action panel to true and the options to false
         ChoicePanel.SetActive(true);
         ConfirmPanel.SetActive(false);
+        AttackSelectPanel.SetActive(false);
     }
 
     //functions for updating UI
@@ -237,7 +239,7 @@ public class UIManager : MonoBehaviour
         //set the panels to false and true
         ChoicePanel.SetActive(false);
         ConfirmPanel.SetActive(true);
-        AttackSkillPanel.gameObject.SetActive(false);
+        AttackSelectPanel.SetActive(false);
     }
 
     public void ToggleAction()
@@ -245,7 +247,7 @@ public class UIManager : MonoBehaviour
         //set the panels to false and true
         ChoicePanel.SetActive(true);
         ConfirmPanel.SetActive(false);
-        AttackSkillPanel.gameObject.SetActive(false);
+        AttackSelectPanel.SetActive(false);
     }
 
     public void ToggleAttackSelection(List<AttackData> data)
@@ -254,7 +256,7 @@ public class UIManager : MonoBehaviour
         //turn off the other panels and turn this one on
         ChoicePanel.SetActive(false);
         ConfirmPanel.SetActive(false);
-        AttackSkillPanel.gameObject.SetActive(true);
+        AttackSelectPanel.SetActive(true);
 
         //clear the children inside this gameobject
         foreach (Transform child in AttackSkillPanel)
