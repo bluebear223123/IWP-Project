@@ -9,16 +9,21 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b71505407ea962147aada45cf0b9fc1e, type: 3}
+  m_Script: {fileID: 11500000, guid: 95c5218e6612d4542b497f104fb151e9, type: 3}
   m_Name: Goblin
-  m_EditorClassIdentifier: Assembly-CSharp::EntityStats
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyStats
   Name: Goblin
   Icon: {fileID: 21300000, guid: 39c30a7b8c6e4f54e9f5d9399d255c0e, type: 3}
   side: 1
   MaxHealth: 10
-  MaxMana: 0
+  MaxMana: 5
   BasePDamage: 0
   BaseMDamage: 0
   BaseDefense: 0
   Speed: 20
   MaxActionPoints: 5
+  Attacks:
+  - {fileID: 11400000, guid: 5aa225d0675c55b48a365da4471e42c8, type: 2}
+  - {fileID: 11400000, guid: 92359972953e1274dbef948ae05322cf, type: 2}
+  AvailableStates: []
+  StartingState: {fileID: 0}

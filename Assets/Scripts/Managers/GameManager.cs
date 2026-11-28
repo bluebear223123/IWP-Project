@@ -74,6 +74,9 @@ public class GameManager : MonoBehaviour
         //set up the player's health
         UIManager.Instance.SetupPlayerHealth(TurnOrder);
 
+        //set up the enemy AI to start gathering info
+        EnemyAIManager.Instance.SetUPRoundStart(TurnOrder);
+
         //set off the lock to prevent multi calls
         isBattling = true;
 

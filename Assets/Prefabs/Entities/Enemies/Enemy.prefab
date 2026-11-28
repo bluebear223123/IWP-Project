@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 4046820971007233287}
   - component: {fileID: 4925689926654470887}
   - component: {fileID: 9001061181675724619}
+  - component: {fileID: -7737064730945956263}
   m_Layer: 0
   m_Name: Enemy
   m_TagString: Untagged
@@ -128,10 +129,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Enemy
   indicator: {fileID: 4803584111183195100}
   stats: {fileID: 11400000, guid: 768c0e9ea3a2c264eb123ca853b2fa67, type: 2}
+  enemyAI: {fileID: -7737064730945956263}
   player: {fileID: 0}
   attackDamage: 10
   attackRange: 1
   moveSpeed: 3
+--- !u!114 &-7737064730945956263
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3251897927808962260}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 348c87c5cb6d5f74a87c806e5d25b28b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyAI
 --- !u!1 &4803584111183195100
 GameObject:
   m_ObjectHideFlags: 0
