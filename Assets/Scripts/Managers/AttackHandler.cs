@@ -100,7 +100,7 @@ public class AttackHandler
 
                 //can calculate damage increase here [based of armour etc]
 
-                if (entity != null && entity != attacker)
+                if (entity != null)
                 {
                     entity.TakeDamage(attack.BaseDamage);
                 }
