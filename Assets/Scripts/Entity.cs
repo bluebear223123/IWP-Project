@@ -88,6 +88,7 @@ public abstract class Entity : MonoBehaviour
     public bool GetIsEnemy() { return IsEnemy; }
     public List<AttackData> GetAttacks() { return Attacks; }
     public GridTile GetCurrentTile() { return currentTile; }
+    protected EntityStats GetStats() { return stats; }
 
     //setters
     public void SetHasActed(bool set) { hasActed = set; }

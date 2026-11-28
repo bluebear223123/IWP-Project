@@ -5,6 +5,8 @@ using UnityEngine;
 public class Enemy : Entity
 {
     [Header("Enemy AI")]
+    [SerializeField] private EnemyAI enemyAI;
+
     public Transform player; // change this later for AI sake
     public int attackDamage = 10;
     public int attackRange = 1;
@@ -17,6 +19,9 @@ public class Enemy : Entity
     {
         InitaiseData();
         Debug.Log(MaxHealth + " " + Name);
+
+        //initalise the enemyAI
+        enemyAI = GetComponent<EnemyAI>();
 
         // Register enemy into the GameManager
         if (GameManager.Instance != null)

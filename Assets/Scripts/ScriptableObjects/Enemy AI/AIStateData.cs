@@ -1,11 +1,14 @@
+using System.Collections;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "AIStateData", menuName = "Enemy AI/AIStateData")]
 public abstract class AIStateData : ScriptableObject
 {
-    public abstract void EnterState(Enemy enemy);
+    public abstract void EnterState(EnemyAI enemy);
 
-    public abstract void UpdateState(Enemy enemy);
+    public abstract IEnumerator TakeTurn(EnemyAI enemy);
 
-    public abstract void ExitState(Enemy enemy);
+    public abstract void ExitState(EnemyAI enemy);
+
+    public abstract AIStateData GetNextState(EnemyAI enemy);
 }
