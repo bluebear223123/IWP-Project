@@ -1,16 +1,121 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class EnemyAIManager : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    //manager for storing the data to help with AI for the enemies
+    public static EnemyAIManager Instance; //instance for reference
+
+
+    //references to all the players and enemies seperatly
+    private Dictionary<CharacterController, PlayerStatInfo> PlayerData = new Dictionary<CharacterController, PlayerStatInfo>();
+    private List<Enemy> EnemyData = new List<Enemy>();
+
+
+    //for the priority list of the enemy and player
+    private List<PlayerPriority> PriorityList = new List<PlayerPriority>();
+
+
+    void Awake()
     {
-        
+        ///setting up the instance
+        if (Instance == null)
+        {
+            Instance = this;
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
     }
 
-    // Update is called once per frame
-    void Update()
+    public void SetUPRoundStart(List<Entity> ActiveEntities)
     {
-        
+        //reset the storage first
+        PlayerData.Clear();
+        EnemyData.Clear();
+
+        //fill the list with the data
+        foreach (Entity entity in ActiveEntities)
+        {
+            if (entity == null) continue; //ignore null entities
+
+            //check which one is the entity [player/enemy]
+            if (entity is CharacterController player)
+            {
+                //check if it contains it or not
+                if (!PlayerData.ContainsKey(player))
+                {
+                    //does not contain it so add new player with empty player stat
+                    PlayerData.Add(player, new PlayerStatInfo());
+                }
+            }
+            else if (entity is Enemy enemy)
+            {
+                //check if it contains it or not
+                if (!EnemyData.Contains(enemy))
+                {
+                    //does not contain it so add new enemy in
+                    EnemyData.Add(enemy);
+                }
+            }
+        }
+    }
+
+    public void UpdatePriority()
+    {
+        // Clear the list
+        PriorityList.Clear();
+
+        // Realoocate the list
+        foreach (var playerData in PlayerData)
+        {
+            CharacterController player = playerData.Key;
+            PlayerStatInfo info = playerData.Value;
+
+            if (player == null)
+                continue;
+
+            float score = 0;
+
+            //Score evaluation
+            score += info.PhysicalMeleeUsed * 2;
+            score += info.MagicMeleeUsed * 2;
+            score += info.PhysicalRangedUsed * 6;
+            score += info.MagicRangedUsed * 6;
+            score += info.HealingUsed * 10;
+            score += info.SupportUsed * 8;
+
+            PriorityList.Add(new PlayerPriority(player, score));
+        }
+
+        // Sort from highest to lowest priority
+        PriorityList.Sort(
+            (a, b) => b.PriorityScore.CompareTo(a.PriorityScore)
+        );
+    }
+}
+
+//class for storing type of attacks that player has used to get risk
+public class PlayerStatInfo 
+{
+    public int PhysicalMeleeUsed = 0;
+    public int MagicMeleeUsed = 0;
+    public int PhysicalRangedUsed = 0;
+    public int MagicRangedUsed = 0;
+    public int HealingUsed = 0;
+    public int SupportUsed = 0;
+}
+
+//class for storing the priority of the player
+public class PlayerPriority
+{
+    public CharacterController Player;
+    public float PriorityScore;
+
+    public PlayerPriority(CharacterController player, float score)
+    {
+        Player = player;
+        PriorityScore = score;
     }
 }
