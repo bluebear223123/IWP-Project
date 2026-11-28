@@ -94,8 +94,19 @@ public class EnemyAIManager : MonoBehaviour
             (a, b) => b.PriorityScore.CompareTo(a.PriorityScore)
         );
     }
-}
 
+    public List<CharacterController> GetPlayerList()
+    {
+        List<CharacterController> playerlist = new List<CharacterController>();
+
+        foreach (var playerData in PlayerData)
+        {
+            playerlist.Add(playerData.Key);
+        }
+
+        return playerlist;
+    }
+}
 //class for storing type of attacks that player has used to get risk
 public class PlayerStatInfo 
 {

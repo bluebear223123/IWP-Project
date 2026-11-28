@@ -51,7 +51,7 @@ public class EnemyAI : MonoBehaviour
         // Only allow states assigned to this enemy.
         if (!availableStates.Contains(newState))
         {
-            Debug.LogWarning("Enemy does not have this AI state!");
+            Debug.LogWarning("Enemy does not have this AI state: " + newState.name);
             return;
         }
 

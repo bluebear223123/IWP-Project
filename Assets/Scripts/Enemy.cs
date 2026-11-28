@@ -21,7 +21,10 @@ public class Enemy : Entity
         Debug.Log(MaxHealth + " " + Name);
 
         //initalise the enemyAI
-        enemyAI = GetComponent<EnemyAI>();
+        if (GetStats() is EnemyStats enemyStat)
+        {
+            enemyAI.Initialise(enemyStat.AvailableStates, enemyStat.StartingState);
+        }
 
         // Register enemy into the GameManager
         if (GameManager.Instance != null)
@@ -41,36 +44,46 @@ public class Enemy : Entity
 
         isTakingTurn = true;
 
+        yield return StartCoroutine(enemyAI.TakeTurn());
+
         // Check whether player is within attack range
-        if (IsPlayerInRange())
-        {
-            AttackPlayer();
-        }
-        else
-        {
-            // Find available adjacent tiles
-            List<GridTile> availableTiles = GetAvailableTiles();
+        //if (IsPlayerInRange())
+        //{
+        //    AttackPlayer();
+        //}
+        //else
+        //{
+        //    // Find available adjacent tiles
+        //    List<GridTile> availableTiles = GetAvailableTiles();
 
-            if (availableTiles.Count > 0)
-            {
-                // Randomly choose a tile
-                GridTile targetTile = availableTiles[
-                    Random.Range(0, availableTiles.Count)
-                ];
+        //    if (availableTiles.Count > 0)
+        //    {
+        //        // Randomly choose a tile
+        //        GridTile targetTile = availableTiles[
+        //            Random.Range(0, availableTiles.Count)
+        //        ];
 
-                // Move towards selected tile
-                yield return StartCoroutine(MoveToTile(targetTile));
-            }
-        }
+        //        // Move towards selected tile
+        //        yield return StartCoroutine(MoveToTile(targetTile));
+        //    }
+        //}
 
         isTakingTurn = false;
     }
 
     #region Attacking
     // Check if the player is within attack range
-    bool IsPlayerInRange()
+    public bool IsPlayerInRange()
     {
-        GridTile playerTile = player.GetComponent<CharacterController>().GetCurrentTile();
+        GridTile playerTile = null;
+
+        foreach (CharacterController player in EnemyAIManager.Instance.GetPlayerList())
+        {
+            playerTile = player.GetCurrentTile();
+
+            if (playerTile != null)
+                break;
+        }
 
         if (playerTile == null)
             return false;
