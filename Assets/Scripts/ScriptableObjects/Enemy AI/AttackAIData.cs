@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "AttackData", menuName = "Enemy AI/AttackAIData")]
+[CreateAssetMenu(fileName = "AttackData", menuName = "Enemy AI/States/AttackAIData")]
 public class AttackAIData : AIStateData
 {
     public override void EnterState(EnemyAI enemy)
@@ -12,14 +12,6 @@ public class AttackAIData : AIStateData
     public override void ExitState(EnemyAI enemy)
     {
         Debug.Log(enemy.name + " ,Exiting Attacking State");
-    }
-
-    public override AIStateData GetNextState(EnemyAI enemy)
-    {
-        //check for the player is in range that the enemy is targetting if not then back to wandering
-
-
-        return null;
     }
 
     public override IEnumerator TakeTurn(EnemyAI enemy)

@@ -39,7 +39,7 @@ public class Enemy : Entity
     //enemey turn logic
     public override IEnumerator TakeTurn()
     {
-        if (isTakingTurn || player == null || currentTile == null)
+        if (isTakingTurn || currentTile == null)
             yield break;
 
         isTakingTurn = true;

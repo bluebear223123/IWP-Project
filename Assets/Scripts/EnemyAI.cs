@@ -31,7 +31,7 @@ public class EnemyAI : MonoBehaviour
             yield break;
 
         // Check whether the current state should change.
-        AIStateData nextState = currentState.GetNextState(this);
+        AIStateData nextState = GetNextState();
 
         if (nextState != null && nextState != currentState)
         {
@@ -62,6 +62,42 @@ public class EnemyAI : MonoBehaviour
         currentState.EnterState(this);
 
         Debug.Log(enemy.name + " changed to " + currentState.name);
+    }
+
+    public AIStateData GetNextState()
+    {
+        if (currentState == null)
+            return null;
+
+        // Sort transitions by priority, highest first.
+        List<AITransition> transitions =
+            currentState.Transitions;
+
+        List<AITransition> sortedTransitions =
+            new List<AITransition>(transitions);
+
+        sortedTransitions.Sort(
+            (a, b) => b.Priority.CompareTo(a.Priority)
+        );
+
+        foreach (AITransition transition in sortedTransitions)
+        {
+            if (transition.TargetState == null ||
+                transition.Condition == null)
+                continue;
+
+            // Check whether enemy has this state.
+            if (!availableStates.Contains(transition.TargetState))
+                continue;
+
+            // Check whether condition is fulfilled.
+            if (transition.Condition.IsConditionMet(this))
+            {
+                return transition.TargetState;
+            }
+        }
+
+        return null;
     }
 
     public Enemy GetEnemy()
