@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using static UnityEngine.EventSystems.EventTrigger;
 
 [CreateAssetMenu(fileName = "WanderData", menuName = "Enemy AI/States/WanderAIData")]
 public class WanderAIData : AIStateData
@@ -16,8 +17,8 @@ public class WanderAIData : AIStateData
 
     public override IEnumerator TakeTurn(EnemyAI enemy)
     {
-        //move towards a target [from the AImanager] (currently random first for testing)
+        Enemy entity = enemy.GetEnemy();
 
-        throw new System.NotImplementedException();
+        yield return entity.RandomMovement(enemy);
     }
 }

@@ -100,6 +100,40 @@ public class EnemyAI : MonoBehaviour
         return null;
     }
 
+    public bool TryChangeState()
+    {
+        if (currentState == null)
+            return false;
+
+        List<AITransition> transitions =
+            new List<AITransition>(currentState.Transitions);
+
+        transitions.Sort(
+            (a, b) => b.Priority.CompareTo(a.Priority)
+        );
+
+        foreach (AITransition transition in transitions)
+        {
+            if (transition.TargetState == null ||
+                transition.Condition == null)
+                continue;
+
+            if (!availableStates.Contains(transition.TargetState))
+                continue;
+
+            if (transition.TargetState == currentState)
+                continue;
+
+            if (transition.Condition.IsConditionMet(this))
+            {
+                ChangeState(transition.TargetState);
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public Enemy GetEnemy()
     {
         return enemy;

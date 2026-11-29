@@ -44,6 +44,8 @@ public class Enemy : Entity
 
         isTakingTurn = true;
 
+        ActionPoints = MaxActionPoints; //reset actions points at turn start
+
         yield return StartCoroutine(enemyAI.TakeTurn());
 
         // Check whether player is within attack range
@@ -69,6 +71,88 @@ public class Enemy : Entity
         //}
 
         isTakingTurn = false;
+    }
+
+    public List<GridTile> GetAvailableTiles()
+    {
+        List<GridTile> availableTiles = new List<GridTile>();
+
+        GridTile[] allTiles = FindObjectsByType<GridTile>(
+            FindObjectsSortMode.None
+        );
+
+        foreach (GridTile tile in allTiles)
+        {
+            if (tile == null || !tile.IsWalkable)
+                continue;
+
+            int xDifference = Mathf.Abs(
+                tile.gridPosition.x - currentTile.gridPosition.x
+            );
+
+            int zDifference = Mathf.Abs(
+                tile.gridPosition.y - currentTile.gridPosition.y
+            );
+
+            // Only adjacent tiles
+            if (xDifference + zDifference != 1)
+                continue;
+
+            Collider[] hits = Physics.OverlapBox(
+                tile.transform.position + Vector3.up,
+                new Vector3(0.4f, 0.9f, 0.4f)
+            );
+
+            bool occupied = false;
+
+            foreach (Collider hit in hits)
+            {
+                Entity otherEntity = hit.GetComponentInParent<Entity>();
+
+                if (otherEntity != null && otherEntity != this)
+                {
+                    occupied = true;
+                    break;
+                }
+            }
+
+            if (!occupied)
+                availableTiles.Add(tile);
+        }
+
+        return availableTiles;
+    }
+
+    public IEnumerator RandomMovement(EnemyAI ai)
+    {
+        while (ActionPoints > 0)
+        {
+            // Get available adjacent tiles
+            List<GridTile> availableTiles = GetAvailableTiles();
+
+            if (availableTiles.Count == 0)
+                yield break;
+
+            // Choose a random tile
+            GridTile targetTile = availableTiles[
+                Random.Range(0, availableTiles.Count)
+            ];
+
+            if (ActionPoints < targetTile.ActionCost)
+                yield break;
+
+            // Move to the selected tile
+            yield return StartCoroutine(MoveToTile(targetTile));
+
+            // Spend AP after completing movement
+            ActionPoints -= targetTile.ActionCost;
+
+            // Check whether a state transition is required
+            if (ai.TryChangeState())
+            {
+                yield break;
+            }
+        }
     }
 
     #region Attacking
@@ -111,61 +195,61 @@ public class Enemy : Entity
     #endregion
 
     #region Movement
-    List<GridTile> GetAvailableTiles()
-    {
-        List<GridTile> availableTiles = new List<GridTile>();
+    //List<GridTile> GetAvailableTiles()
+    //{
+    //    List<GridTile> availableTiles = new List<GridTile>();
 
-        GridTile[] allTiles = FindObjectsByType<GridTile>(
-            FindObjectsSortMode.None
-        );
+    //    GridTile[] allTiles = FindObjectsByType<GridTile>(
+    //        FindObjectsSortMode.None
+    //    );
 
-        foreach (GridTile tile in allTiles)
-        {
-            if (tile == null || !tile.IsWalkable)
-                continue;
+    //    foreach (GridTile tile in allTiles)
+    //    {
+    //        if (tile == null || !tile.IsWalkable)
+    //            continue;
 
-            int xDifference = Mathf.Abs(
-                tile.gridPosition.x - currentTile.gridPosition.x
-            );
+    //        int xDifference = Mathf.Abs(
+    //            tile.gridPosition.x - currentTile.gridPosition.x
+    //        );
 
-            int zDifference = Mathf.Abs(
-                tile.gridPosition.y - currentTile.gridPosition.y
-            );
+    //        int zDifference = Mathf.Abs(
+    //            tile.gridPosition.y - currentTile.gridPosition.y
+    //        );
 
-            // Only allow adjacent horizontal or vertical tiles
-            if (xDifference + zDifference != 1)
-                continue;
+    //        // Only allow adjacent horizontal or vertical tiles
+    //        if (xDifference + zDifference != 1)
+    //            continue;
 
-            // Check if another entity occupies this tile
-            Collider[] hits = Physics.OverlapBox(
-                tile.transform.position + Vector3.up,
-                new Vector3(0.4f, 0.9f, 0.4f)
-            );
+    //        // Check if another entity occupies this tile
+    //        Collider[] hits = Physics.OverlapBox(
+    //            tile.transform.position + Vector3.up,
+    //            new Vector3(0.4f, 0.9f, 0.4f)
+    //        );
 
-            bool occupied = false;
+    //        bool occupied = false;
 
-            foreach (Collider hit in hits)
-            {
-                Entity otherEntity = hit.GetComponentInParent<Entity>();
+    //        foreach (Collider hit in hits)
+    //        {
+    //            Entity otherEntity = hit.GetComponentInParent<Entity>();
 
-                if (otherEntity != null && otherEntity != this)
-                {
-                    occupied = true;
-                    break;
-                }
-            }
+    //            if (otherEntity != null && otherEntity != this)
+    //            {
+    //                occupied = true;
+    //                break;
+    //            }
+    //        }
 
 
-            if (!occupied)
-            {
-                availableTiles.Add(tile);
-            }
-        }
+    //        if (!occupied)
+    //        {
+    //            availableTiles.Add(tile);
+    //        }
+    //    }
 
-        return availableTiles;
-    }
+    //    return availableTiles;
+    //}
 
-    IEnumerator MoveToTile(GridTile targetTile)
+    public IEnumerator MoveToTile(GridTile targetTile)
     {
         Vector3 targetPosition = new Vector3(
             targetTile.transform.position.x,
