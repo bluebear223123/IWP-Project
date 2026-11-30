@@ -12,4 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 84091e20a84147e4a8cef31450de4a00, type: 3}
   m_Name: AttackState
   m_EditorClassIdentifier: Assembly-CSharp::AttackAIData
-  Transitions: []
+  Transitions:
+  - TargetState: {fileID: 11400000, guid: 15580795cb1bda74196609fa41331cba, type: 2}
+    Condition: {fileID: 11400000, guid: 34dcd158475af2d4a8c3880265458f0f, type: 2}
+    Priority: 1

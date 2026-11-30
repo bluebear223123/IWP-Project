@@ -16,14 +16,16 @@ MonoBehaviour:
   Icon: {fileID: 21300000, guid: 39c30a7b8c6e4f54e9f5d9399d255c0e, type: 3}
   side: 1
   MaxHealth: 10
-  MaxMana: 5
+  MaxMana: 1000
   BasePDamage: 0
   BaseMDamage: 0
   BaseDefense: 0
   Speed: 20
   MaxActionPoints: 5
   Attacks:
-  - {fileID: 11400000, guid: 5aa225d0675c55b48a365da4471e42c8, type: 2}
-  - {fileID: 11400000, guid: 92359972953e1274dbef948ae05322cf, type: 2}
-  AvailableStates: []
-  StartingState: {fileID: 0}
+  - {fileID: 11400000, guid: 32f38486b170ef34f9572aa7c87a4919, type: 2}
+  - {fileID: 11400000, guid: 1123fb381e0856c4686184c67b7c6bac, type: 2}
+  AvailableStates:
+  - {fileID: 11400000, guid: 15580795cb1bda74196609fa41331cba, type: 2}
+  - {fileID: 11400000, guid: 8b17997e15b601d47bb1dbee9d88b15e, type: 2}
+  StartingState: {fileID: 11400000, guid: 15580795cb1bda74196609fa41331cba, type: 2}

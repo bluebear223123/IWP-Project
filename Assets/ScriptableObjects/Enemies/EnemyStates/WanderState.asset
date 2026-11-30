@@ -12,4 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ec320500a8c258b4c80f74105df9f8c7, type: 3}
   m_Name: WanderState
   m_EditorClassIdentifier: Assembly-CSharp::WanderAIData
-  Transitions: []
+  Transitions:
+  - TargetState: {fileID: 11400000, guid: 8b17997e15b601d47bb1dbee9d88b15e, type: 2}
+    Condition: {fileID: 11400000, guid: 8210642bd858acb4a8d09b9c8748249e, type: 2}
+    Priority: 1
