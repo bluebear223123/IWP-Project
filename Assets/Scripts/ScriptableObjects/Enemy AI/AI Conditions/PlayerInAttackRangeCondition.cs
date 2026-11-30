@@ -1,6 +1,6 @@
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "PlayerInAttackRangeCondition", menuName = "EnemyAI/Conditions/PlayerInAttackRangeCondition")]
+[CreateAssetMenu(fileName = "PlayerInAttackRangeCondition", menuName = "Enemy AI/Conditions/PlayerInAttackRangeCondition")]
 public class PlayerInAttackRangeCondition : AIConditionData
 {
     public override bool IsConditionMet(EnemyAI ai)

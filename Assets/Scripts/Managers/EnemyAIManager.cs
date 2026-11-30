@@ -29,6 +29,7 @@ public class EnemyAIManager : MonoBehaviour
         }
     }
 
+    //set up the manager for starting the round
     public void SetUPRoundStart(List<Entity> ActiveEntities)
     {
         //reset the storage first
@@ -62,6 +63,56 @@ public class EnemyAIManager : MonoBehaviour
         }
     }
 
+    //for increasing the player's data
+    public void PlayerSkillUsed(CharacterController player, AttackData attack)
+    {
+        //bools for checking
+        bool IsAttack = false;
+        bool IsMelee = false;
+
+        //get the dictionary reference
+        PlayerStatInfo info = PlayerData[player];
+
+        if (info == null)
+            return;
+
+        if (attack is MeleeAttackData)
+        {
+            IsAttack = true;
+            IsMelee = true;
+        }
+        else if (attack is RangedAttackData)
+        {
+            IsAttack = true;
+            IsMelee = false;
+        }
+
+        if (IsAttack)
+        {
+            if (IsMelee)
+            {
+                if (attack.DamageType == DamageType.Physcial)
+                    info.PhysicalMeleeUsed++;
+                else if (attack.DamageType == DamageType.Magic)
+                    info.MagicMeleeUsed++;
+            }
+            else
+            {
+                if (attack.DamageType == DamageType.Physcial)
+                    info.PhysicalRangedUsed++;
+                else if (attack.DamageType == DamageType.Magic)
+                    info.MagicRangedUsed++;
+            }
+        }
+
+        //insert the info back
+        PlayerData[player] = info;
+
+        //update the list at the end
+        UpdatePriority();
+    }
+
+    //helper function to return the highest prioirty target
     public CharacterController GetHighestTarget()
     {
         //update the priority in case it has changed
@@ -71,6 +122,7 @@ public class EnemyAIManager : MonoBehaviour
         return PriorityList[0].Player;
     }
 
+    //function to update the priotity order of targets for the enemies
     public void UpdatePriority()
     {
         // Clear the list
