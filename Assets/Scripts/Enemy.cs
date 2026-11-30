@@ -155,9 +155,31 @@ public class Enemy : Entity
         }
     }
 
+    public AttackData GetBestAttack(Entity target)
+    {
+        List<AttackData> suitableAttacks = new List<AttackData>();
+
+        foreach (AttackData attack in Attacks)
+        {
+            if (CanUseAttack(attack, target) && !WillHitAlly(attack, target))
+            {
+                suitableAttacks.Add(attack);
+            }
+        }
+
+        if (suitableAttacks.Count > 0)
+        {
+            return ChooseBestAttack(suitableAttacks, target);
+        }
+
+        // No suitable attack was found so get best attack out of all the attacks based of score
+        return ChooseBestAttack(Attacks, target);
+    }
+
+
     #region Attacking
-    // Check if the player is within attack range
-    public bool IsPlayerInRange()
+// Check if the player is within attack range
+public bool IsPlayerInRange()
     {
         GridTile playerTile = null;
 
@@ -277,6 +299,126 @@ public class Enemy : Entity
     }
     #endregion
 
+    //for determining if the enemy can attack the player if they are in range
+    public bool CanAttackPlayer()
+    {
+        EnemyStats stats = GetStats() as EnemyStats;
+
+        if (stats == null)
+            return false;
+
+        AttackHandler attackHandler = new AttackHandler();
+
+        foreach (AttackData attack in stats.Attacks)
+        {
+            if (attack == null)
+                continue;
+
+            // Check if the enemy has enough Action points
+            if (ActionPoints < attack.ActionPointCost)
+                continue;
+
+            // Check if the enemy has enoguht Mana
+            if (Mana < attack.ManaCost)
+                continue;
+
+            // Get all tiles this attack can target
+            List<GridTile> validTiles =
+                attackHandler.GetValidAttackTiles(this, attack);
+
+            // Check whether a player occupies any of those tiles
+            foreach (CharacterController player in EnemyAIManager.Instance.GetPlayerList())
+            {
+                GridTile playerTile = player.GetCurrentTile();
+
+                if (playerTile == null)
+                    continue;
+
+                if (validTiles.Contains(playerTile))
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
+    private bool CanUseAttack(AttackData attack, Entity target)
+    {
+        if (ActionPoints < attack.ActionPointCost)
+            return false;
+
+        if (Mana < attack.ManaCost)
+            return false;
+
+        // Add range and cooldown checks here.
+
+        return true;
+    }
+
+    private bool WillHitAlly(AttackData attack, Entity target)
+    {
+        List<GridTile> affectedTiles = AttackHandler.GetAffectedTiles(this, attack, target.GetCurrentTile());
+
+        foreach (GridTile tile in affectedTiles)
+        {
+            Collider[] hits = Physics.OverlapBox(
+                tile.transform.position + Vector3.up,
+                new Vector3(0.4f, 1f, 0.4f));
+
+            foreach (Collider hit in hits)
+            {
+                Entity entity = hit.GetComponentInParent<Entity>();
+
+                if (entity == null)
+                    continue;
+
+                if (entity == this)
+                    return true;
+
+                if (entity is Enemy)
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
+
+    private static AttackData ChooseBestAttack(List<AttackData> attacks, Entity target)
+    {
+        AttackData bestAttack = null;
+        float highestScore = float.MinValue;
+
+        foreach (AttackData attack in attacks)
+        {
+            float score = attack.BaseDamage;
+
+            // Prefer attacks that cost less AP.
+            score -= attack.ActionPointCost * 2;
+
+            // Prefer attacks that cost less mana.
+            score -= attack.ManaCost;
+
+            if (score > highestScore)
+            {
+                highestScore = score;
+                bestAttack = attack;
+            }
+        }
+
+        return bestAttack;
+    }
+
+    private int CalculateAttackScore(AttackData attack, Entity target)
+    {
+        int score = attack.BaseDamage;
+
+        // Prefer attacks that deal more damage.
+        // You can later include bonuses for weaknesses,
+        // multiple enemies hit, or finishing off low-health targets.
+
+        return score;
+    }
 
     // Health management
     public override void TakeDamage(int damage)

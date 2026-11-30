@@ -16,8 +16,19 @@ public class AttackAIData : AIStateData
 
     public override IEnumerator TakeTurn(EnemyAI enemy)
     {
-        //do the logics to choose between the attacks that the enemy can take to attack the player
+        Enemy e = enemy.GetComponent<Enemy>();
 
-        throw new System.NotImplementedException();
+        Entity target = null; //enemy.CurrentTarget;
+
+        if (e == null || target == null)
+            yield break;
+
+        AttackData selectedAttack = e.GetBestAttack(target);
+
+        if (selectedAttack == null)
+        {
+            Debug.Log(e.name + " has no suitable attack.");
+            yield break;
+        }
     }
 }
