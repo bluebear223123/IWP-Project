@@ -115,6 +115,14 @@ public class EnemyAIManager : MonoBehaviour
 
         return playerlist;
     }
+
+    //helper function to remove certain players in the list
+    public void RemovePlayer(CharacterController player)
+    {
+        if (player == null) return;
+
+        PlayerData.Remove(player);
+    }
 }
 //class for storing type of attacks that player has used to get risk
 public class PlayerStatInfo 

@@ -418,17 +418,6 @@ public bool IsPlayerInRange()
         return bestAttack;
     }
 
-    private int CalculateAttackScore(AttackData attack, Entity target)
-    {
-        int score = attack.BaseDamage;
-
-        // Prefer attacks that deal more damage.
-        // You can later include bonuses for weaknesses,
-        // multiple enemies hit, or finishing off low-health targets.
-
-        return score;
-    }
-
     public void AttackTarget(Entity target, AttackData attack)
     {
         List<GridTile> affectedAttackTiles = AttackHandler.GetAffectedTiles(this, attack, target.GetCurrentTile());

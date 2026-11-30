@@ -50,6 +50,11 @@ public class GameManager : MonoBehaviour
         //remove the entity
         TurnOrder.Remove(entity);
 
+        if (entity is CharacterController player)
+        {
+            EnemyAIManager.Instance.RemovePlayer(player);
+        }
+
         // If the entity is currently taking its turn
         if (CurrentTurn == entity)
         {
