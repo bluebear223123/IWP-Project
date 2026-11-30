@@ -62,6 +62,15 @@ public class EnemyAIManager : MonoBehaviour
         }
     }
 
+    public CharacterController GetHighestTarget()
+    {
+        //update the priority in case it has changed
+        UpdatePriority();
+
+        //retrun the top value
+        return PriorityList[0].Player;
+    }
+
     public void UpdatePriority()
     {
         // Clear the list

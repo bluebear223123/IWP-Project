@@ -16,9 +16,9 @@ public class AttackAIData : AIStateData
 
     public override IEnumerator TakeTurn(EnemyAI enemy)
     {
-        Enemy e = enemy.GetComponent<Enemy>();
+        Enemy e = enemy.GetEnemy();
 
-        Entity target = null; //enemy.CurrentTarget;
+        Entity target = e.GetTargetInRange();
 
         if (e == null || target == null)
             yield break;
@@ -30,5 +30,7 @@ public class AttackAIData : AIStateData
             Debug.Log(e.name + " has no suitable attack.");
             yield break;
         }
+
+        e.AttackTarget(target, selectedAttack);
     }
 }

@@ -103,6 +103,7 @@ public class AttackHandler
                 if (entity != null)
                 {
                     entity.TakeDamage(attack.BaseDamage);
+                    Debug.Log(attacker.name + "dealt damage to " + entity.name + " , they have hp left: " + entity.GetHealth());
                 }
             }
         }

@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using Unity.VisualScripting.Antlr3.Runtime.Misc;
 using UnityEngine;
 
 public class Enemy : Entity
@@ -18,7 +19,6 @@ public class Enemy : Entity
     private void Awake()
     {
         InitaiseData();
-        Debug.Log(MaxHealth + " " + Name);
 
         //initalise the enemyAI
         if (GetStats() is EnemyStats enemyStat)
@@ -302,14 +302,7 @@ public bool IsPlayerInRange()
     //for determining if the enemy can attack the player if they are in range
     public bool CanAttackPlayer()
     {
-        EnemyStats stats = GetStats() as EnemyStats;
-
-        if (stats == null)
-            return false;
-
-        AttackHandler attackHandler = new AttackHandler();
-
-        foreach (AttackData attack in stats.Attacks)
+        foreach (AttackData attack in Attacks)
         {
             if (attack == null)
                 continue;
@@ -323,8 +316,7 @@ public bool IsPlayerInRange()
                 continue;
 
             // Get all tiles this attack can target
-            List<GridTile> validTiles =
-                attackHandler.GetValidAttackTiles(this, attack);
+            List<GridTile> validTiles = AttackHandler.GetValidAttackTiles(this, attack);
 
             // Check whether a player occupies any of those tiles
             foreach (CharacterController player in EnemyAIManager.Instance.GetPlayerList())
@@ -335,7 +327,10 @@ public bool IsPlayerInRange()
                     continue;
 
                 if (validTiles.Contains(playerTile))
+                {
+                    Debug.Log("Player found in range");
                     return true;
+                }
             }
         }
 
@@ -351,6 +346,20 @@ public bool IsPlayerInRange()
             return false;
 
         // Add range and cooldown checks here.
+        List<GridTile> validTiles = AttackHandler.GetValidAttackTiles(this, attack);
+
+        // Check whether the target occupies any of those tiles
+        GridTile playerTile = target.GetCurrentTile();
+
+        if (playerTile == null)
+            return false;
+
+        if (!validTiles.Contains(playerTile))
+        {
+            Debug.Log("target not in range");
+            return false;
+        }
+
 
         return true;
     }
@@ -418,6 +427,50 @@ public bool IsPlayerInRange()
         // multiple enemies hit, or finishing off low-health targets.
 
         return score;
+    }
+
+    public void AttackTarget(Entity target, AttackData attack)
+    {
+        List<GridTile> affectedAttackTiles = AttackHandler.GetAffectedTiles(this, attack, target.GetCurrentTile());
+
+        AttackHandler.PerformAttack(this, attack, affectedAttackTiles);
+    }
+
+    public Entity GetTargetInRange()
+    {
+        foreach (AttackData attack in Attacks)
+        {
+            if (attack == null)
+                continue;
+
+            // Check if the enemy has enough Action points
+            if (ActionPoints < attack.ActionPointCost)
+                continue;
+
+            // Check if the enemy has enoguht Mana
+            if (Mana < attack.ManaCost)
+                continue;
+
+            // Get all tiles this attack can target
+            List<GridTile> validTiles = AttackHandler.GetValidAttackTiles(this, attack);
+
+            // Check whether a player occupies any of those tiles
+            foreach (CharacterController player in EnemyAIManager.Instance.GetPlayerList())
+            {
+                GridTile playerTile = player.GetCurrentTile();
+
+                if (playerTile == null)
+                    continue;
+
+                if (validTiles.Contains(playerTile))
+                {
+                    Debug.Log("Player found in range");
+                    return (Entity)player;
+                }
+            }
+        }
+
+        return null;
     }
 
     // Health management

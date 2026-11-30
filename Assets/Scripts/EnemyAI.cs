@@ -45,6 +45,8 @@ public class EnemyAI : MonoBehaviour
 
     public void ChangeState(AIStateData newState)
     {
+        Debug.Log(newState.ToString());
+
         if (newState == null)
             return;
 
@@ -61,7 +63,9 @@ public class EnemyAI : MonoBehaviour
 
         currentState.EnterState(this);
 
-        Debug.Log(enemy.name + " changed to " + currentState.name);
+        Debug.Log("Change success");
+
+        //Debug.Log(enemy.name + " changed to " + currentState);
     }
 
     public AIStateData GetNextState()
@@ -93,6 +97,7 @@ public class EnemyAI : MonoBehaviour
             // Check whether condition is fulfilled.
             if (transition.Condition.IsConditionMet(this))
             {
+                Debug.Log("Condition met for " + transition);
                 return transition.TargetState;
             }
         }
