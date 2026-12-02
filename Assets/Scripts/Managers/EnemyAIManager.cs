@@ -174,14 +174,18 @@ public class EnemyAIManager : MonoBehaviour
         if (!InMatch)
             return;
 
-        //for setting the targetting of enemies
-        if (PriorityList[0].PriorityScore > MinPriotiyToTarget)
+        //if the first slot is not null
+        if (PriorityList[0] != null)
         {
-            ShouldTarget = true; //get enemeies that can target players to target a player
-        }
-        else
-        {
-            ShouldTarget = false; //get enemiees to stop targetting since the top target has been killed and the next target is not that high
+            //for setting the targetting of enemies
+            if (PriorityList[0].PriorityScore > MinPriotiyToTarget)
+            {
+                ShouldTarget = true; //get enemeies that can target players to target a player
+            }
+            else
+            {
+                ShouldTarget = false; //get enemiees to stop targetting since the top target has been killed and the next target is not that high
+            }
         }
     }
 

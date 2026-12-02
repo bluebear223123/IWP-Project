@@ -143,4 +143,6 @@ public class EnemyAI : MonoBehaviour
     public Enemy GetEnemy() { return enemy; }
 
     public bool GetShouldTarget() { return EnemyAIManager.Instance.GetShouldTarget(); }
+
+    public CharacterController GetTarget() { return EnemyAIManager.Instance.GetHighestTarget(); }
 }

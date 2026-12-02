@@ -127,6 +127,38 @@ public class Enemy : Entity
         }
     }
 
+    public IEnumerator MoveToTarget(EnemyAI ai, CharacterController target)
+    {
+        while (ActionPoints > 0)
+        {
+            // Get available adjacent tiles
+            List<GridTile> availableTiles = GetAvailableTiles();
+
+            if (availableTiles.Count == 0)
+                yield break;
+
+            // Select the tile
+            GridTile targetTile = availableTiles[
+                Random.Range(0, availableTiles.Count)
+            ];
+
+            if (ActionPoints < targetTile.ActionCost)
+                yield break;
+
+            // Move to the selected tile
+            yield return StartCoroutine(MoveToTile(targetTile));
+
+            // Spend AP after completing movement
+            ActionPoints -= targetTile.ActionCost;
+
+            // Check whether a state transition is required
+            if (ai.TryChangeState())
+            {
+                yield break;
+            }
+        }
+    }
+
     public AttackData GetBestAttack(Entity target)
     {
         List<AttackData> suitableAttacks = new List<AttackData>();

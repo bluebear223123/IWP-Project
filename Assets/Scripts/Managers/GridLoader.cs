@@ -62,9 +62,7 @@ public class GridLoader : MonoBehaviour
         playerController.SetCurrentTile(GridParent.transform.GetChild(14 * 15 + 14).GetComponent<GridTile>());
         playerController2.SetCurrentTile(GridParent.transform.GetChild(13 * 15 + 13).GetComponent<GridTile>());
         enemy1.SetCurrentTile(GridParent.transform.GetChild(0).GetComponent<GridTile>());
-        enemy1.SetPlayer(player.transform);
         enemy2e.SetCurrentTile(GridParent.transform.GetChild(1 * 15 + 1).GetComponent<GridTile>());
-        enemy2e.SetPlayer(player.transform);
 
         //set up complete so start combat[temp]
         GameManager.Instance.StartRound();
