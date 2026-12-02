@@ -225,6 +225,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fdf4ab0c6dcedc646b44dba5b1488be1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAIManager
+  MinPriotiyToTarget: 0
 --- !u!4 &300854616
 Transform:
   m_ObjectHideFlags: 0

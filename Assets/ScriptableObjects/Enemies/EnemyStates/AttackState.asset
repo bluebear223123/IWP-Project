@@ -14,5 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AttackAIData
   Transitions:
   - TargetState: {fileID: 11400000, guid: 15580795cb1bda74196609fa41331cba, type: 2}
-    Condition: {fileID: 11400000, guid: 34dcd158475af2d4a8c3880265458f0f, type: 2}
+    Condition: {fileID: 11400000, guid: 8210642bd858acb4a8d09b9c8748249e, type: 2}
     Priority: 1
+    Criteria: 0
