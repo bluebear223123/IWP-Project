@@ -6,6 +6,9 @@ public class EnemyAIManager : MonoBehaviour
     //manager for storing the data to help with AI for the enemies
     public static EnemyAIManager Instance; //instance for reference
 
+    [Header("Settings")]
+    [SerializeField] private int MinPriotiyToTarget;
+
 
     //references to all the players and enemies seperatly
     private Dictionary<CharacterController, PlayerStatInfo> PlayerData = new Dictionary<CharacterController, PlayerStatInfo>();
@@ -14,6 +17,11 @@ public class EnemyAIManager : MonoBehaviour
 
     //for the priority list of the enemy and player
     private List<PlayerPriority> PriorityList = new List<PlayerPriority>();
+
+    //bools for helping with stuff
+    private bool InMatch = false; //for the update loop to not break
+    private bool ShouldTarget = false; //for condition to set target for an enemy
+
 
 
     void Awake()
@@ -32,9 +40,14 @@ public class EnemyAIManager : MonoBehaviour
     //set up the manager for starting the round
     public void SetUPRoundStart(List<Entity> ActiveEntities)
     {
+        //break if it is already in match so it doesnt re configure mid way
+        if (InMatch)
+            return;
+
         //reset the storage first
         PlayerData.Clear();
         EnemyData.Clear();
+        InMatch = false;
 
         //fill the list with the data
         foreach (Entity entity in ActiveEntities)
@@ -112,16 +125,6 @@ public class EnemyAIManager : MonoBehaviour
         UpdatePriority();
     }
 
-    //helper function to return the highest prioirty target
-    public CharacterController GetHighestTarget()
-    {
-        //update the priority in case it has changed
-        UpdatePriority();
-
-        //retrun the top value
-        return PriorityList[0].Player;
-    }
-
     //function to update the priotity order of targets for the enemies
     public void UpdatePriority()
     {
@@ -156,6 +159,46 @@ public class EnemyAIManager : MonoBehaviour
         );
     }
 
+    //function to remove certain players in the list
+    public void RemovePlayer(CharacterController player)
+    {
+        if (player == null) return;
+
+        PlayerData.Remove(player);
+    }
+
+    //for triggering certain conditions
+    private void Update()
+    {
+        //dont do logics if not in match
+        if (!InMatch)
+            return;
+
+        //for setting the targetting of enemies
+        if (PriorityList[0].PriorityScore > MinPriotiyToTarget)
+        {
+            ShouldTarget = true; //get enemeies that can target players to target a player
+        }
+        else
+        {
+            ShouldTarget = false; //get enemiees to stop targetting since the top target has been killed and the next target is not that high
+        }
+    }
+
+    //helper functions to get info
+    #region helper functions (getters)
+
+    //helper function to return the highest prioirty target
+    public CharacterController GetHighestTarget()
+    {
+        //update the priority in case it has changed
+        UpdatePriority();
+
+        //retrun the top value
+        return PriorityList[0].Player;
+    }
+    
+    //helper function to get the list of all the players 
     public List<CharacterController> GetPlayerList()
     {
         List<CharacterController> playerlist = new List<CharacterController>();
@@ -167,14 +210,10 @@ public class EnemyAIManager : MonoBehaviour
 
         return playerlist;
     }
-
-    //helper function to remove certain players in the list
-    public void RemovePlayer(CharacterController player)
-    {
-        if (player == null) return;
-
-        PlayerData.Remove(player);
-    }
+    
+    //helper function to get the targetting for the condition
+    public bool GetShouldTarget() { return ShouldTarget; }
+    #endregion
 }
 //class for storing type of attacks that player has used to get risk
 public class PlayerStatInfo 

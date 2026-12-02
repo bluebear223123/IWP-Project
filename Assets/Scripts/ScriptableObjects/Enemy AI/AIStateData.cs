@@ -20,4 +20,5 @@ public class AITransition
     public AIStateData TargetState;
     public AIConditionData Condition;
     public int Priority;
+    public bool Criteria;
 }

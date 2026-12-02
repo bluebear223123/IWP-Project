@@ -95,9 +95,9 @@ public class EnemyAI : MonoBehaviour
                 continue;
 
             // Check whether condition is fulfilled.
-            if (transition.Condition.IsConditionMet(this))
+            if (transition.Condition.IsConditionMet(this) == transition.Criteria)
             {
-                Debug.Log("Condition met for " + transition);
+                Debug.Log("Transition criteria met for " + transition);
                 return transition.TargetState;
             }
         }
@@ -129,7 +129,7 @@ public class EnemyAI : MonoBehaviour
             if (transition.TargetState == currentState)
                 continue;
 
-            if (transition.Condition.IsConditionMet(this))
+            if (transition.Condition.IsConditionMet(this) == transition.Criteria)
             {
                 ChangeState(transition.TargetState);
                 return true;
@@ -139,8 +139,8 @@ public class EnemyAI : MonoBehaviour
         return false;
     }
 
-    public Enemy GetEnemy()
-    {
-        return enemy;
-    }
+    //getter functions
+    public Enemy GetEnemy() { return enemy; }
+
+    public bool GetShouldTarget() { return EnemyAIManager.Instance.GetShouldTarget(); }
 }
