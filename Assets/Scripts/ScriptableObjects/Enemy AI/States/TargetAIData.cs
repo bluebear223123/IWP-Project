@@ -7,12 +7,20 @@ public class TargetAIData : AIStateData
 {
     public override void EnterState(EnemyAI enemy)
     {
-        Debug.Log(enemy.name + " ,Entering Wandering State");
+        Enemy e = enemy.GetEnemy();
+
+        if (e == null) return;
+
+        CharacterController target = e.GetCurrTarget();
+
+        if (target == null) return;
+
+        Debug.Log(enemy.name + " ,Entering Targetting State, target: " + target);
     }
 
     public override void ExitState(EnemyAI enemy)
     {
-        Debug.Log(enemy.name + " ,Exiting Wandering State");
+        Debug.Log(enemy.name + " ,Exiting Targetting State");
     }
 
     public override IEnumerator TakeTurn(EnemyAI enemy)
