@@ -74,6 +74,8 @@ public class EnemyAIManager : MonoBehaviour
                 }
             }
         }
+
+        InMatch = true;
     }
 
     //for increasing the player's data

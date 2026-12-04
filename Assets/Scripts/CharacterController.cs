@@ -66,6 +66,8 @@ public class CharacterController : Entity
         int ManaRegen = RegenStat(MaxMana, Mana, ManaRegenAmt);
         Mana += ManaRegen;
 
+        UIManager.Instance.UpdateCharacterMana(this);
+
         // Wait until the player presses End Turn
         while (!TurnEnd)
         {
