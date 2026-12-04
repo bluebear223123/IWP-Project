@@ -28,6 +28,9 @@ public abstract class Entity : MonoBehaviour
     protected int Mana;
     protected int ActionPoints;
 
+    //regen
+    protected float ManaRegenAmt;
+
     //bools
     private bool hasActed = false;
     protected bool isDead = false;
@@ -48,6 +51,7 @@ public abstract class Entity : MonoBehaviour
 
     public abstract void Die();
 
+
     //for enabling and disabling the indicator
     public void ToggleIndicator(bool toggle) { indicator.SetActive(toggle); }
 
@@ -67,6 +71,8 @@ public abstract class Entity : MonoBehaviour
         Health = MaxHealth;
         Mana = MaxMana;
 
+        ManaRegenAmt = stats.ManaRegenAmt;
+
         Attacks = stats.Attacks;
     
         //create a new attack handler
@@ -74,6 +80,24 @@ public abstract class Entity : MonoBehaviour
             AttackHandler = new AttackHandler();
     }
 
+    //for regeaning mana / health on turn
+    protected int RegenStat(int MaxStat, int CurrStat, float RegenPercent)
+    {
+        //check if the user is already at max of that stat 
+        if (CurrStat >= MaxStat) return 0; //dont regen if they are max
+
+        //prevent broken regen percent
+        RegenPercent = Mathf.Max(0, RegenPercent);
+
+        int RegenAmt = Mathf.CeilToInt(MaxStat * RegenPercent); //get the amount that the user can regen
+        int AmountToMax = MaxStat - CurrStat; //get the amount that is left from the max
+
+        //get which is lesser
+        int FinalRegenAmt = Mathf.Min(RegenAmt, AmountToMax);
+
+        //return to add
+        return FinalRegenAmt;
+    }
 
     //getters
     public bool GetHasActed() { return hasActed; }

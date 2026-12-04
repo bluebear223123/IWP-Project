@@ -44,6 +44,10 @@ public class Enemy : Entity
 
         ActionPoints = MaxActionPoints; //reset actions points at turn start
 
+        //regen mana
+        int ManaRegen = RegenStat(MaxMana, Mana, ManaRegenAmt);
+        Mana += ManaRegen;
+
         yield return StartCoroutine(enemyAI.TakeTurn());
 
         isTakingTurn = false;

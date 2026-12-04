@@ -23,7 +23,7 @@ public class EntityStats : ScriptableObject
     public int MaxActionPoints;
 
     //regen
-    [Range(0f, 1f)] public float ManaRegenAmt;
+    [Range(0f, 1f)] public float ManaRegenAmt = 0.1f;
 
 
     //prob can add a list here for passive skills / abilities [attacks] <- use scriptable obj for it?

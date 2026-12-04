@@ -62,6 +62,10 @@ public class CharacterController : Entity
         // Reset Action points at the start of turn
         ActionPoints = MaxActionPoints;
 
+        //regen mana points
+        int ManaRegen = RegenStat(MaxMana, Mana, ManaRegenAmt);
+        Mana += ManaRegen;
+
         // Wait until the player presses End Turn
         while (!TurnEnd)
         {
