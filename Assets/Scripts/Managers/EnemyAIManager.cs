@@ -176,6 +176,8 @@ public class EnemyAIManager : MonoBehaviour
         if (!InMatch)
             return;
 
+        if (PriorityList.Count == 0) return;
+
         //if the first slot is not null
         if (PriorityList[0] != null)
         {
