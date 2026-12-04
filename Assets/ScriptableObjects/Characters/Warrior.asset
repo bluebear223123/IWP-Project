@@ -22,6 +22,7 @@ MonoBehaviour:
   BaseDefense: 0
   Speed: 15
   MaxActionPoints: 6
+  ManaRegenAmt: 0.1
   Attacks:
   - {fileID: 11400000, guid: 5aa225d0675c55b48a365da4471e42c8, type: 2}
   - {fileID: 11400000, guid: 92359972953e1274dbef948ae05322cf, type: 2}
