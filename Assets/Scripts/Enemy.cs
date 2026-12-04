@@ -9,7 +9,7 @@ public class Enemy : Entity
     [SerializeField] private EnemyAI enemyAI;
 
     //AI settings for certain state switches
-    private int RetreatThreashold;
+    private float RetreatThreashold;
 
     public int attackDamage = 10;
     public int attackRange = 1;
@@ -443,5 +443,5 @@ public class Enemy : Entity
     }
 
     //getters to get variables
-    public int GetRetreatHealth() { return MaxHealth / RetreatThreashold; }
+    public float GetRetreatHealth() { return MaxHealth * RetreatThreashold; }
 }

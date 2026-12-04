@@ -1,4 +1,3 @@
-using NUnit.Framework;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -22,6 +21,9 @@ public class EntityStats : ScriptableObject
     //movement
     public int Speed;
     public int MaxActionPoints;
+
+    //regen
+    [Range(0f, 1f)] public float ManaRegenAmt;
 
 
     //prob can add a list here for passive skills / abilities [attacks] <- use scriptable obj for it?
