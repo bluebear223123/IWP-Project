@@ -10,6 +10,10 @@ public class Enemy : Entity
 
     //AI settings for certain state switches
     private float RetreatThreashold;
+    private Vector2Int ChaseRange;
+
+    //AI Targetting
+    private CharacterController Target;
 
     public int attackDamage = 10;
     public int attackRange = 1;
@@ -188,47 +192,6 @@ public class Enemy : Entity
         return ChooseBestAttack(Attacks, target);
     }
 
-
-    #region Attacking
-    // Check if the player is within attack range
-    public bool IsPlayerInRange()
-    {
-        GridTile playerTile = null;
-
-        foreach (CharacterController player in EnemyAIManager.Instance.GetPlayerList())
-        {
-            playerTile = player.GetCurrentTile();
-
-            if (playerTile != null)
-                break;
-        }
-
-        if (playerTile == null)
-            return false;
-
-        int xDifference = Mathf.Abs(
-            currentTile.gridPosition.x - playerTile.gridPosition.x
-        );
-
-        int zDifference = Mathf.Abs(
-            currentTile.gridPosition.y - playerTile.gridPosition.y
-        );
-
-        // Manhattan distance
-        return xDifference + zDifference <= attackRange;
-    }
-
-    void AttackPlayer()
-    {
-        Debug.Log("Enemy attacks player!");
-
-        // Connect this to your player's health system.
-        // Example:
-        // player.GetComponent<PlayerHealth>().TakeDamage(attackDamage);
-    }
-    #endregion
-
-    #region Movement
     public IEnumerator MoveToTile(GridTile targetTile)
     {
         Vector3 targetPosition = new Vector3(
@@ -255,7 +218,6 @@ public class Enemy : Entity
 
         Debug.Log("Enemy moved to: " + currentTile.gridPosition);
     }
-    #endregion
 
     //for determining if the enemy can attack the player if they are in range
     public bool CanAttackPlayer()
@@ -420,10 +382,57 @@ public class Enemy : Entity
         return null;
     }
 
+    //for switching over to chase state
+    public CharacterController PlayerInChaseRange(List<CharacterController> players)
+    {
+        GridTile enemyTile = GetCurrentTile();
+
+        if (enemyTile == null)
+            return null;
+
+        CharacterController closestPlayer = null;
+        int closestDistance = int.MaxValue;
+
+        foreach (CharacterController player in players)
+        {
+            if (player == null)
+                continue;
+
+            GridTile playerTile = player.GetCurrentTile();
+
+            if (playerTile == null)
+                continue;
+
+            // Calculate distance between enemy and player
+            int dx = Mathf.Abs(
+                playerTile.gridPosition.x - enemyTile.gridPosition.x);
+
+            int dz = Mathf.Abs(
+                playerTile.gridPosition.y - enemyTile.gridPosition.y);
+
+            // Check whether player is within rectangular chase range
+            if (dx <= ChaseRange.x && dz <= ChaseRange.y)
+            {
+                // Find the closest player
+                int distance = dx + dz;
+
+                if (distance < closestDistance)
+                {
+                    closestDistance = distance;
+                    closestPlayer = player;
+                }
+            }
+        }
+
+        return closestPlayer;
+    }
+
+
     //extra initalisation for enemy exclusive data
     private void AIinitalise(EnemyStats Estats)
     {
         RetreatThreashold = Estats.RetreatThreashold;
+        ChaseRange = Estats.ChaseRange;
     }
 
     // Health management
@@ -445,6 +454,9 @@ public class Enemy : Entity
 
         Destroy(gameObject);
     }
+
+    //Setters to set the variables
+    public void SetTarget(CharacterController target) { Target = target; }
 
     //getters to get variables
     public float GetRetreatHealth() { return MaxHealth * RetreatThreashold; }
