@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2cd056c20439eb24dbbcc03936b8c236, type: 3}
+  m_Name: ChaseAIData
+  m_EditorClassIdentifier: Assembly-CSharp::ChaseAIData
+  Transitions:
+  - TargetState: {fileID: 11400000, guid: 15580795cb1bda74196609fa41331cba, type: 2}
+    Condition: {fileID: 11400000, guid: e4198e710672a8247922ab85b4a4b25c, type: 2}
+    Priority: 1
+    Criteria: 0
+  - TargetState: {fileID: 11400000, guid: 8b17997e15b601d47bb1dbee9d88b15e, type: 2}
+    Condition: {fileID: 11400000, guid: 8210642bd858acb4a8d09b9c8748249e, type: 2}
+    Priority: 5
+    Criteria: 1

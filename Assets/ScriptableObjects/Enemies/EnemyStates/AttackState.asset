@@ -17,3 +17,7 @@ MonoBehaviour:
     Condition: {fileID: 11400000, guid: 8210642bd858acb4a8d09b9c8748249e, type: 2}
     Priority: 1
     Criteria: 0
+  - TargetState: {fileID: 11400000, guid: 7a113f89109e69c41aba108f0443dcc1, type: 2}
+    Condition: {fileID: 11400000, guid: e4198e710672a8247922ab85b4a4b25c, type: 2}
+    Priority: 10
+    Criteria: 1
