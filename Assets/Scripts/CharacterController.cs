@@ -531,6 +531,9 @@ public class CharacterController : Entity
         Mana -= selectedAttack.ManaCost;
         UIManager.Instance.UpdateCharacterMana(this); //update the UI for mana consumption
 
+        //update the targetting data
+        EnemyAIManager.Instance.PlayerSkillUsed(this, selectedAttack);
+
         // Execute attack
         AttackHandler.PerformAttack(
             this,
