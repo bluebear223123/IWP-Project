@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aef7a54ef54250c4289464e51f20d53a, type: 3}
+  m_Name: TargetData
+  m_EditorClassIdentifier: Assembly-CSharp::TargetAIData
+  Transitions:
+  - TargetState: {fileID: 11400000, guid: 15580795cb1bda74196609fa41331cba, type: 2}
+    Condition: {fileID: 11400000, guid: 60453e1191bb60d4e87f99d65546bb94, type: 2}
+    Priority: 1
+    Criteria: 0

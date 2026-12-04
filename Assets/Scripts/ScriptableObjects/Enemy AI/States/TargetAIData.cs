@@ -17,8 +17,14 @@ public class TargetAIData : AIStateData
 
     public override IEnumerator TakeTurn(EnemyAI enemy)
     {
-        Enemy entity = enemy.GetEnemy();
+        Enemy e = enemy.GetEnemy();
 
-        yield return entity.RandomMovement(enemy);
+        if (e == null) yield break;
+
+        CharacterController target = e.GetCurrTarget();
+
+        if (target == null) yield break;
+
+        yield return e.MoveToTarget(enemy, target);
     }
 }
