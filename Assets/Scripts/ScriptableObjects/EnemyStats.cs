@@ -4,7 +4,11 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "EnemyStats", menuName = "Entities/EnemyStats")]
 public class EnemyStats : EntityStats
 {
-    //child of the entity class
+    //child of the entity class for enemy AI
+    [Header("Enemy AI Settings")]
+    public int RetreatThreashold = 10; //for retreating the enemy at what hp %
+
+
     [Header("Enemy AI")]
     public List<AIStateData> AvailableStates;
     public AIStateData StartingState;
