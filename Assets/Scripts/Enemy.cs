@@ -13,13 +13,10 @@ public class Enemy : Entity
     private Vector2Int ChaseRange;
 
     //AI Targetting
-    private CharacterController Target;
+    private CharacterController Target = null;
 
-    public int attackDamage = 10;
-    public int attackRange = 1;
+    //for moving and taking the turn
     public float moveSpeed = 3f;
-
-    [Header("Movement")]
     private bool isTakingTurn = false;
 
     private void Awake()
@@ -82,25 +79,7 @@ public class Enemy : Entity
             if (xDifference + zDifference != 1)
                 continue;
 
-            Collider[] hits = Physics.OverlapBox(
-                tile.transform.position + Vector3.up,
-                new Vector3(0.4f, 0.9f, 0.4f)
-            );
-
-            bool occupied = false;
-
-            foreach (Collider hit in hits)
-            {
-                Entity otherEntity = hit.GetComponentInParent<Entity>();
-
-                if (otherEntity != null && otherEntity != this)
-                {
-                    occupied = true;
-                    break;
-                }
-            }
-
-            if (!occupied)
+            if (!IsTileOccupied(tile))
                 availableTiles.Add(tile);
         }
 
@@ -139,34 +118,208 @@ public class Enemy : Entity
         }
     }
 
+    private List<GridTile> FindPath(GridTile start, GridTile destination)
+    {
+        List<GridTile> openList = new List<GridTile>();
+        HashSet<GridTile> closedList = new HashSet<GridTile>();
+
+        Dictionary<GridTile, GridTile> cameFrom = new Dictionary<GridTile, GridTile>();
+
+        Dictionary<GridTile, int> gScore = new Dictionary<GridTile, int>();
+
+        Dictionary<GridTile, int> fScore = new Dictionary<GridTile, int>();
+
+        GridTile[] allTiles = FindObjectsByType<GridTile>(
+            FindObjectsSortMode.None
+        );
+
+        openList.Add(start);
+
+        gScore[start] = 0;
+        fScore[start] = GetHeuristic(start, destination);
+
+        while (openList.Count > 0)
+        {
+            // Find tile with lowest F cost
+            GridTile current = openList[0];
+
+            foreach (GridTile tile in openList)
+            {
+                if (fScore[tile] < fScore[current])
+                    current = tile;
+            }
+
+            // Destination reached
+            if (current == destination)
+                return ReconstructPath(cameFrom, current);
+
+            openList.Remove(current);
+            closedList.Add(current);
+
+            // Check neighbouring tiles
+            foreach (GridTile neighbour in GetNeighbours(current, allTiles))
+            {
+                if (closedList.Contains(neighbour))
+                    continue;
+
+                int tentativeGScore =
+                    gScore[current] + neighbour.ActionCost;
+
+                if (!gScore.ContainsKey(neighbour) ||
+                    tentativeGScore < gScore[neighbour])
+                {
+                    cameFrom[neighbour] = current;
+
+                    gScore[neighbour] = tentativeGScore;
+
+                    fScore[neighbour] =
+                        tentativeGScore +
+                        GetHeuristic(neighbour, destination);
+
+                    if (!openList.Contains(neighbour))
+                        openList.Add(neighbour);
+                }
+            }
+        }
+
+        // No valid path found
+        return null;
+    }
+
+    private List<GridTile> ReconstructPath(Dictionary<GridTile, GridTile> cameFrom, GridTile current)
+    {
+        List<GridTile> path = new List<GridTile>();
+
+        while (cameFrom.ContainsKey(current))
+        {
+            path.Add(current);
+            current = cameFrom[current];
+        }
+
+        path.Reverse();
+
+        return path;
+    }
+
+    private List<GridTile> GetAttackPositions(Entity target)
+    {
+        List<GridTile> positions = new List<GridTile>();
+
+        GridTile targetTile = target.GetCurrentTile();
+
+        if (targetTile == null)
+            return positions;
+
+        GridTile[] allTiles = FindObjectsByType<GridTile>(
+            FindObjectsSortMode.None
+        );
+
+        foreach (GridTile tile in allTiles)
+        {
+            if (tile == null || !tile.IsWalkable)
+                continue;
+
+            if (tile == targetTile || IsTileOccupied(tile))
+                continue;
+
+            int distance =
+                Mathf.Abs(tile.gridPosition.x - targetTile.gridPosition.x) +
+                Mathf.Abs(tile.gridPosition.y - targetTile.gridPosition.y);
+
+            if (distance > 0 && distance <= 1)
+                positions.Add(tile);
+        }
+
+        return positions;
+    }
+
+    private List<GridTile> GetBestChasePath(Entity target)
+    {
+        List<GridTile> attackPositions = GetAttackPositions(target);
+
+        List<GridTile> bestPath = null;
+
+        int lowestCost = int.MaxValue;
+
+        foreach (GridTile position in attackPositions)
+        {
+            List<GridTile> path = FindPath(currentTile, position);
+
+            if (path == null)
+                continue;
+
+            int totalCost = 0;
+
+            foreach (GridTile tile in path)
+            {
+                totalCost += tile.ActionCost;
+            }
+
+            if (totalCost < lowestCost)
+            {
+                lowestCost = totalCost;
+                bestPath = path;
+            }
+        }
+
+        return bestPath;
+    }
+
     public IEnumerator MoveToTarget(EnemyAI ai, CharacterController target)
     {
         while (ActionPoints > 0)
         {
-            // Get available adjacent tiles
-            List<GridTile> availableTiles = GetAvailableTiles();
-
-            if (availableTiles.Count == 0)
+            if (target == null || target.GetCurrentTile() == null)
                 yield break;
 
-            // Select the tile
-            GridTile targetTile = availableTiles[
-                Random.Range(0, availableTiles.Count)
-            ];
+            // Check whether we can already attack the target
+            bool canAttack = false;
 
-            if (ActionPoints < targetTile.ActionCost)
-                yield break;
-
-            // Move to the selected tile
-            yield return StartCoroutine(MoveToTile(targetTile));
-
-            // Spend AP after completing movement
-            ActionPoints -= targetTile.ActionCost;
-
-            // Check whether a state transition is required
-            if (ai.TryChangeState())
+            foreach (AttackData attack in Attacks)
             {
+                if (attack != null && CanUseAttack(attack, target))
+                {
+                    canAttack = true;
+                    break;
+                }
+            }
+
+            if (canAttack)
                 yield break;
+
+            // Calculate the best path towards an attack position
+            List<GridTile> path = GetBestChasePath(target);
+
+            if (path == null || path.Count == 0)
+                yield break;
+
+            // Follow the path
+            foreach (GridTile tile in path)
+            {
+                // Check whether we have enough AP
+                if (ActionPoints < tile.ActionCost)
+                    yield break;
+
+                // Move to the next tile
+                yield return StartCoroutine(MoveToTile(tile));
+
+                // Spend AP
+                ActionPoints -= tile.ActionCost;
+
+                // Check if another state should take over
+                if (ai.TryChangeState())
+                    yield break;
+
+                // Check whether we can attack now
+                foreach (AttackData attack in Attacks)
+                {
+                    if (attack != null && CanUseAttack(attack, target))
+                        yield break;
+                }
+
+                // Stop if we have run out of AP
+                if (ActionPoints <= 0)
+                    yield break;
             }
         }
     }
@@ -427,6 +580,61 @@ public class Enemy : Entity
         return closestPlayer;
     }
 
+    //helper functions
+    private bool IsTileOccupied(GridTile tile)
+    {
+        Collider[] hits = Physics.OverlapBox(
+            tile.transform.position + Vector3.up,
+            new Vector3(0.4f, 0.9f, 0.4f)
+        );
+
+        foreach (Collider hit in hits)
+        {
+            Entity otherEntity = hit.GetComponentInParent<Entity>();
+
+            if (otherEntity != null && otherEntity != this)
+                return true;
+        }
+
+        return false;
+    }
+    private List<GridTile> GetNeighbours(GridTile current, GridTile[] allTiles)
+    {
+        List<GridTile> neighbours = new List<GridTile>();
+
+        foreach (GridTile tile in allTiles)
+        {
+            if (tile == null || tile == current)
+                continue;
+
+            int dx = Mathf.Abs(
+                tile.gridPosition.x - current.gridPosition.x
+            );
+
+            int dz = Mathf.Abs(
+                tile.gridPosition.y - current.gridPosition.y
+            );
+
+            // Only adjacent tiles
+            if (dx + dz != 1)
+                continue;
+
+            if (!tile.IsWalkable)
+                continue;
+
+            if (IsTileOccupied(tile))
+                continue;
+
+            neighbours.Add(tile);
+        }
+
+        return neighbours;
+    }
+    private int GetHeuristic(GridTile a, GridTile b)
+    {
+        return Mathf.Abs(a.gridPosition.x - b.gridPosition.x) +
+               Mathf.Abs(a.gridPosition.y - b.gridPosition.y);
+    }
 
     //extra initalisation for enemy exclusive data
     private void AIinitalise(EnemyStats Estats)
@@ -460,4 +668,5 @@ public class Enemy : Entity
 
     //getters to get variables
     public float GetRetreatHealth() { return MaxHealth * RetreatThreashold; }
+    public CharacterController GetCurrTarget() { return Target; }
 }

@@ -94,6 +94,10 @@ public class EnemyAI : MonoBehaviour
             if (!availableStates.Contains(transition.TargetState))
                 continue;
 
+            // Check whether enemy is already in this state
+            if (transition.TargetState == currentState)
+                continue;
+
             // Check whether condition is fulfilled.
             if (transition.Condition.IsConditionMet(this) == transition.Criteria)
             {
@@ -107,35 +111,14 @@ public class EnemyAI : MonoBehaviour
 
     public bool TryChangeState()
     {
-        if (currentState == null)
-            return false;
-
-        List<AITransition> transitions =
-            new List<AITransition>(currentState.Transitions);
-
-        transitions.Sort(
-            (a, b) => b.Priority.CompareTo(a.Priority)
-        );
-
-        foreach (AITransition transition in transitions)
+        AIStateData nextstate = GetNextState();
+        
+        if (nextstate != null)
         {
-            if (transition.TargetState == null ||
-                transition.Condition == null)
-                continue;
-
-            if (!availableStates.Contains(transition.TargetState))
-                continue;
-
-            if (transition.TargetState == currentState)
-                continue;
-
-            if (transition.Condition.IsConditionMet(this) == transition.Criteria)
-            {
-                ChangeState(transition.TargetState);
-                return true;
-            }
+            ChangeState(nextstate);
+            return true;
         }
-
+        
         return false;
     }
 
