@@ -368,8 +368,6 @@ public class Enemy : Entity
 
         // Update enemy's current tile
         currentTile = targetTile;
-
-        Debug.Log("Enemy moved to: " + currentTile.gridPosition);
     }
 
     //for determining if the enemy can attack the player if they are in range
