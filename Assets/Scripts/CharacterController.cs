@@ -544,6 +544,7 @@ public class CharacterController : Entity
 
         // Reset highlighting
         ResetAttackPreview();
+        UIManager.Instance.ClearAttackPreivew();
 
         // Reset attack variables
         selectedAttack = null;

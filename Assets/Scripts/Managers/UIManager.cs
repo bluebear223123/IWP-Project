@@ -206,7 +206,6 @@ public class UIManager : MonoBehaviour
         else if (attack)
         {
             playerController.AttackConfirm();
-            ClearAttackPreivew();
         }
     }
 
