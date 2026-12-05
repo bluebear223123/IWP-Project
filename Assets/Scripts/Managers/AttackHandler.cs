@@ -52,6 +52,12 @@ public class AttackHandler
                         validTiles.Add(tile);
                 }
             }
+            else if (attack is SupportAttack support)
+            {
+                // Allow any tile in range
+                if (distance > 0 && distance <= support.MaxRange)
+                    validTiles.Add(tile);
+            }
         }
 
         return validTiles;
@@ -81,8 +87,19 @@ public class AttackHandler
                 affectedTiles = GetLobbedArea(target, ranged.AOEarea);
             }
         }
+        else if (attack is SupportAttack support)
+        {
+            if (support.SupportType == SupportType.Targetted)
+            {
+                affectedTiles = GetLobbedArea(target, support.AOEarea);
+            }
+            else if (support.SupportType == SupportType.Area)
+            {
+                affectedTiles = GetValidAttackTiles(attacker, attack);
+            }
+        }
 
-        return affectedTiles;
+            return affectedTiles;
     }
 
     // Execute attack
