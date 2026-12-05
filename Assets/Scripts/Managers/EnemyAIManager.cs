@@ -102,6 +102,7 @@ public class EnemyAIManager : MonoBehaviour
             IsMelee = false;
         }
 
+
         if (IsAttack)
         {
             if (IsMelee)
@@ -118,6 +119,10 @@ public class EnemyAIManager : MonoBehaviour
                 else if (attack.DamageType == DamageType.Magic)
                     info.MagicRangedUsed++;
             }
+        }
+        else
+        {
+            info.HealingUsed++;
         }
 
         //insert the info back
@@ -150,7 +155,6 @@ public class EnemyAIManager : MonoBehaviour
             score += info.PhysicalRangedUsed * 6;
             score += info.MagicRangedUsed * 6;
             score += info.HealingUsed * 10;
-            score += info.SupportUsed * 8;
 
             PriorityList.Add(new PlayerPriority(player, score));
         }
@@ -231,7 +235,6 @@ public class PlayerStatInfo
     public int PhysicalRangedUsed = 0;
     public int MagicRangedUsed = 0;
     public int HealingUsed = 0;
-    public int SupportUsed = 0;
 }
 
 //class for storing the priority of the player
