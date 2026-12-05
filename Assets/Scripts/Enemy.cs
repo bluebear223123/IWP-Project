@@ -427,11 +427,10 @@ public class Enemy : Entity
 
         if (!validTiles.Contains(playerTile))
         {
-            Debug.Log("target not in range");
             return false;
         }
 
-
+        Debug.Log("target in range");
         return true;
     }
 

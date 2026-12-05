@@ -29,13 +29,10 @@ public class TargetAIData : AIStateData
 
         if (e == null) yield break;
 
-        CharacterController ptarget = e.GetCurrTarget();
-
+        //set the target again incase there was a switch in priority in this turn
         e.SetTarget(enemy.GetTarget());
 
         CharacterController target = e.GetCurrTarget();
-
-        if (ptarget != target) Debug.Log("target has switched from: " + ptarget + " to: " + target);
 
         if (target == null) yield break;
 
