@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using TMPro;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.TextCore.Text;
 using UnityEngine.UI;
@@ -38,6 +39,7 @@ public class UIManager : MonoBehaviour
 
     [Header("Attack Skills")]
     [SerializeField] private RectTransform AttackSkillPanel;
+    [SerializeField] private RectTransform AttackSkillPreview;
     [SerializeField] private GameObject AttackSkillPrefab;
 
     //for tracking if the player is moving or attacking
@@ -204,6 +206,7 @@ public class UIManager : MonoBehaviour
         else if (attack)
         {
             playerController.AttackConfirm();
+            ClearAttackPreivew();
         }
     }
 
@@ -224,6 +227,8 @@ public class UIManager : MonoBehaviour
         playerController.CancelAction();
         move = false;
         attack = false;
+
+        ClearAttackPreivew();
     }
 
     public void AttackSelectedBtn(AttackSkillUI attackUI)
@@ -264,6 +269,8 @@ public class UIManager : MonoBehaviour
             Destroy(child.gameObject);
         }
 
+        AttackSkillLayout layout = AttackSkillPanel.GetComponent<AttackSkillLayout>();
+
         //initalise the nodes for the attack selection
         foreach (AttackData dataItem in data)
         {
@@ -274,6 +281,29 @@ public class UIManager : MonoBehaviour
 
             attackSkill.SetUpAttackSkill(dataItem);
             attackButton.onClick.AddListener(() => AttackSelectedBtn(attackSkill));
+        }
+
+        if (layout != null) layout.UpdateCardSpacing();
+    }
+    
+    public void PreviewAttack(AttackData attack)
+    {
+        ClearAttackPreivew();
+
+        //create a new card into it
+        GameObject attk = Instantiate(AttackSkillPrefab, AttackSkillPreview);
+
+        AttackSkillUI attackSkill = attk.GetComponent<AttackSkillUI>();
+
+        attackSkill.SetUpAttackSkill(attack);
+    }
+
+    public void ClearAttackPreivew() 
+    {
+        //clear the children inside the preview
+        foreach (Transform child in AttackSkillPreview)
+        {
+            Destroy(child.gameObject);
         }
     }
 }

@@ -7,6 +7,7 @@ public abstract class AttackData : ScriptableObject
     [Header("Attack Info")]
     public string Name;
     public Sprite Targetting;
+    public Sprite Icon;
     [TextArea] public string Description;
 
     [Header("Stats")]

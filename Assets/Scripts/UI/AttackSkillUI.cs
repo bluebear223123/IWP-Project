@@ -7,20 +7,15 @@ public class AttackSkillUI : MonoBehaviour
     //helper class to get update the skill UI
     [Header("UI Reference")]
     //for all the stats
+    [SerializeField] private TMP_Text ManaCost;
     [SerializeField] private TMP_Text Name;
+    [SerializeField] private TMP_Text ActionPointCost;
 
     [SerializeField] private Image Targetting;
-    [SerializeField] private TMP_Text Range;
+    [SerializeField] private Image Icon;
 
-    [SerializeField] private TMP_Text DamageType;
     [SerializeField] private TMP_Text Damage;
-    [SerializeField] private TMP_Text ManaCost;
-    [SerializeField] private TMP_Text ActionPointCost;
-    [SerializeField] private TMP_Text Cooldown;
-    [SerializeField] private TMP_Text Pierce;
-
-    //for toggling states
-    [SerializeField] private GameObject CooldownPanel;
+    [SerializeField] private TMP_Text Description;
 
     //for storing the reference to the Attack SO
     private AttackData AttackData;
@@ -28,29 +23,26 @@ public class AttackSkillUI : MonoBehaviour
     //helper function to set up the UI
     public void SetUpAttackSkill(AttackData attack)
     {
+        ManaCost.text = attack.ManaCost.ToString();
         Name.text = attack.name;
-        //Targetting.sprite = targetting;
-        Range.text = "3 x 3";
+        ActionPointCost.text = attack.ActionPointCost.ToString();
+        
+        Icon.sprite = attack.Icon;
+        Targetting.sprite = attack.Targetting;
+
+        string Dmgtxt = "";
 
         if (attack.DamageType == global::DamageType.Physcial)
-            DamageType.text = "Type: Physical";
+            Dmgtxt = $"Damage: <color=red><size=30>{attack.BaseDamage}</size></color>";
         else if (attack.DamageType == global::DamageType.Magic)
-            DamageType.text = "Type: Magic";
+            Dmgtxt = $"Damage: <color=blue><size=30>{attack.BaseDamage}</size></color>";
 
-        Damage.text = "Damage: " + attack.BaseDamage.ToString();
-        ManaCost.text = "Mana Cost: " + attack.ManaCost.ToString();
-        ActionPointCost.text = "Action Cost: " + attack.ActionPointCost.ToString();
-        Cooldown.text = "Cooldown: " + attack.CoolDown.ToString();
+        Damage.text = Dmgtxt;
 
-        if (attack is MeleeAttackData)
-            Pierce.text = "Targets: infinte";
-        else if (attack is RangedAttackData rangeattack)
-            Pierce.text = "Targets: " + rangeattack.PierceCount.ToString();
+        Description.text = attack.Description;
 
+        //save the attack data to the skill
         AttackData = attack;
-
-        //to be implemented
-        CooldownPanel.SetActive(false);
     }
 
     public AttackData GetAttackData() { return AttackData; }
