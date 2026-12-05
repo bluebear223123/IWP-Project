@@ -9,7 +9,7 @@ public abstract class Entity : MonoBehaviour
 
     //for the indicator
     [SerializeField] protected GameObject indicator;
-
+    [SerializeField] private GameObject Body;
     //for the stats
     [SerializeField] private EntityStats stats;
 
@@ -43,6 +43,10 @@ public abstract class Entity : MonoBehaviour
     //for their position on their grid
     protected GridTile currentTile;
 
+    //for taking damage [as of now highlight red]
+    private Coroutine damageFlashCoroutine;
+    private Color defualt;
+
     //for taking their turn 
     public abstract IEnumerator TakeTurn();
 
@@ -74,7 +78,9 @@ public abstract class Entity : MonoBehaviour
         ManaRegenAmt = stats.ManaRegenAmt;
 
         Attacks = stats.Attacks;
-    
+
+        defualt = Body.GetComponent<Renderer>().material.color;
+
         //create a new attack handler
         if (AttackHandler == null)
             AttackHandler = new AttackHandler();
@@ -99,6 +105,45 @@ public abstract class Entity : MonoBehaviour
         return FinalRegenAmt;
     }
 
+    //for changing the color
+    protected void Damaged(int dmg)
+    {
+        if (damageFlashCoroutine != null)
+        {
+            StopCoroutine(damageFlashCoroutine);
+        }
+
+        damageFlashCoroutine = StartCoroutine(DamageFlash(dmg));
+    }
+
+    private IEnumerator DamageFlash(int dmg)
+    {
+        Color color = Color.red;
+
+        //dmg lesser than 0 so heal
+        if (dmg < 0)
+        {
+            color = Color.green;
+        }
+
+        Body.GetComponent<Renderer>().material.color = color;
+
+        yield return new WaitForSeconds(1f);
+
+        ResetColor();
+
+        damageFlashCoroutine = null;
+    }
+    protected void ResetColor()
+    {
+        Body.GetComponent<Renderer>().material.color = defualt;
+    }
+
+    protected void SetColor(Color color)
+    {
+        Body.GetComponent<Renderer>().material.color = color;
+    }
+    
     //getters
     public bool GetHasActed() { return hasActed; }
     public int GetSpeed() { return Speed; }

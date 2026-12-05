@@ -633,6 +633,8 @@ public class CharacterController : Entity
     {
         Health -= damage;
 
+        Damaged(damage);
+
         // update the health UI
         UIManager.Instance.UpdateCharacterHealth(this);
 

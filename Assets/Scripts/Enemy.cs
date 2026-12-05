@@ -645,6 +645,8 @@ public class Enemy : Entity
     {
         Health -= damage;
 
+        Damaged(damage);
+
         if (Health <= 0)
         {
             isDead = true;
