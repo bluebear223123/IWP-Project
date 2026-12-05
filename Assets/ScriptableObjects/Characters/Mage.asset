@@ -25,3 +25,4 @@ MonoBehaviour:
   ManaRegenAmt: 0.2
   Attacks:
   - {fileID: 11400000, guid: 32f38486b170ef34f9572aa7c87a4919, type: 2}
+  - {fileID: 11400000, guid: 21a40b39e83bf7d489d32e9c7a0c47bf, type: 2}

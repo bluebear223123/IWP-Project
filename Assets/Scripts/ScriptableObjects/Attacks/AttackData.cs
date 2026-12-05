@@ -22,5 +22,6 @@ public abstract class AttackData : ScriptableObject
 public enum DamageType
 {
     Physcial,
-    Magic
+    Magic,
+    Support
 }
