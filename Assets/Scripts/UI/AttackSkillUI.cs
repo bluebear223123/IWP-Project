@@ -31,13 +31,16 @@ public class AttackSkillUI : MonoBehaviour
         Targetting.sprite = attack.Targetting;
 
         string Dmgtxt = "";
+        int dmg = Mathf.Abs(attack.BaseDamage);
 
-        if (attack.DamageType == global::DamageType.Physcial)
-            Dmgtxt = $"Damage: <color=red><size=30>{attack.BaseDamage}</size></color>";
-        else if (attack.DamageType == global::DamageType.Magic)
-            Dmgtxt = $"Damage: <color=blue><size=30>{attack.BaseDamage}</size></color>";
+        if (attack.DamageType == DamageType.Physcial)
+            Dmgtxt = $"Damage: <color=red><size=30>{dmg}</size></color>";
+        else if (attack.DamageType == DamageType.Magic)
+            Dmgtxt = $"Damage: <color=blue><size=30>{dmg}</size></color>";
+        else if (attack.DamageType == DamageType.Support)
+            Dmgtxt = $"Damage: <color=green><size=30>{dmg}</size></color>";
 
-        Damage.text = Dmgtxt;
+            Damage.text = Dmgtxt;
 
         Description.text = attack.Description;
 
