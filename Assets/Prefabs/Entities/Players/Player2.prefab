@@ -127,13 +127,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterController
   indicator: {fileID: 6147490774490323226}
+  Body: {fileID: 1191959732162260050}
   stats: {fileID: 11400000, guid: 7cb21d68c24af5f418dfffe8a27cde02, type: 2}
-  maxHealth: 10
-  speed: 15
-  maxActionPoints: 6
   moveSpeed: 5
   YLock: 1
-  attackCost: 1
 --- !u!1 &6147490774490323226
 GameObject:
   m_ObjectHideFlags: 0

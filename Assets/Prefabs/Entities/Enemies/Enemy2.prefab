@@ -130,6 +130,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Enemy
   indicator: {fileID: 7850041496886044246}
+  Body: {fileID: 6035071995844387094}
   stats: {fileID: 11400000, guid: f2ffd6964c774184ea54dcca091aee75, type: 2}
   enemyAI: {fileID: -3940511435843148874}
   moveSpeed: 3

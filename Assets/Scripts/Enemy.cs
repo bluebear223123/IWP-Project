@@ -668,4 +668,5 @@ public class Enemy : Entity
     //getters to get variables
     public float GetRetreatHealth() { return MaxHealth * RetreatThreashold; }
     public CharacterController GetCurrTarget() { return Target; }
+    public EnemyAI GetEnemyAI() { return GetEnemyAI(); }
 }

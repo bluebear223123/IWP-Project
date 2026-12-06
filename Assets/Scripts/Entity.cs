@@ -128,7 +128,7 @@ public abstract class Entity : MonoBehaviour
 
         Body.GetComponent<Renderer>().material.color = color;
 
-        yield return new WaitForSeconds(1f);
+        yield return new WaitForSeconds(0.1f);
 
         ResetColor();
 
