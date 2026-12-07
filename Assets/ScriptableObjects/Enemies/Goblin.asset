@@ -22,10 +22,15 @@ MonoBehaviour:
   BaseDefense: 0
   Speed: 20
   MaxActionPoints: 5
+  ManaRegenAmt: 0.1
   Attacks:
   - {fileID: 11400000, guid: 32f38486b170ef34f9572aa7c87a4919, type: 2}
   - {fileID: 11400000, guid: 1123fb381e0856c4686184c67b7c6bac, type: 2}
+  RetreatThreashold: 0.1
+  ChaseRange: {x: 10, y: 10}
   AvailableStates:
   - {fileID: 11400000, guid: 15580795cb1bda74196609fa41331cba, type: 2}
   - {fileID: 11400000, guid: 8b17997e15b601d47bb1dbee9d88b15e, type: 2}
+  - {fileID: 11400000, guid: 918b950a2523ed94386d0ef5f5b4cbbc, type: 2}
+  - {fileID: 11400000, guid: 918b950a2523ed94386d0ef5f5b4cbbc, type: 2}
   StartingState: {fileID: 11400000, guid: 15580795cb1bda74196609fa41331cba, type: 2}
