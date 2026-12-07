@@ -10,13 +10,13 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 492b18e7f065955469b02c8e05bd998c, type: 3}
-  m_Name: Magic Bolt
+  m_Name: Fire Ball
   m_EditorClassIdentifier: Assembly-CSharp::RangedAttackData
-  Name: Magic Bolt
+  Name: Fire Ball
   Targetting: {fileID: 21300000, guid: ebde4232ce6cac546bbe445f48560b03, type: 3}
-  Icon: {fileID: 21300000, guid: 39c30a7b8c6e4f54e9f5d9399d255c0e, type: 3}
-  Description: Fires a magic bolt that flies in a straight line. It does 2 magic
-    damage and hits 1 target.
+  Icon: {fileID: 21300000, guid: 9f69b220176e6964fbd87f5f158d45e3, type: 3}
+  Description: Fires a fire ball that flies in a straight line. It does 2 magic damage
+    and hits 1 target.
   DamageType: 1
   BaseDamage: 2
   CoolDown: 0

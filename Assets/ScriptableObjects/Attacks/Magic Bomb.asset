@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RangedAttackData
   Name: Magic Bomb
   Targetting: {fileID: 21300000, guid: 64a3c401777453a4a91ee2f353a44767, type: 3}
-  Icon: {fileID: 21300000, guid: 39c30a7b8c6e4f54e9f5d9399d255c0e, type: 3}
+  Icon: {fileID: 21300000, guid: 69e45f85bcdd5804eb5dc34b5e807058, type: 3}
   Description: Toss a bomb of magic that does 8 magic damage to those that are caught
     in it's range.
   DamageType: 1
