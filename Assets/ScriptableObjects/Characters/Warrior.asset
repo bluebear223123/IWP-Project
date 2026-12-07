@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Warrior
   m_EditorClassIdentifier: Assembly-CSharp::EntityStats
   Name: Warrior
-  Icon: {fileID: 21300000, guid: 6d9496ddb8085fb44b835a6c588f8c1c, type: 3}
+  Icon: {fileID: 21300000, guid: 4b5c3887b0bad8548a4414947f05a7ba, type: 3}
   side: 0
   MaxHealth: 20
   MaxMana: 10
