@@ -11,6 +11,37 @@ public class MapEditorWindow : EditorWindow
     private TileType defualttile;
     private GameObject MapParent;
     private MapData mapdata;
+    
+    //for having defualt settings and saving of the last settings for the tool
+    private void OnEnable()
+    {
+        mapWidth = EditorPrefs.GetInt("MapEditor_Width", 15);
+        mapHeight = EditorPrefs.GetInt("MapEditor_Height", 15);
+
+        string savedPath = EditorPrefs.GetString("MapEditor_DefaultTile", "");
+
+        if (!string.IsNullOrEmpty(savedPath))
+        {
+            defualttile = AssetDatabase.LoadAssetAtPath<TileType>(savedPath);
+        }
+
+        if (MapParent == null)
+        {
+            MapParent = GameObject.Find("MapEditor");
+        }
+    }
+    private void OnDisable()
+    {
+        EditorPrefs.SetInt("MapEditor_Width", mapWidth);
+        EditorPrefs.SetInt("MapEditor_Height", mapHeight);
+
+        if (defualttile != null)
+        {
+            string path = AssetDatabase.GetAssetPath(defualttile);
+            EditorPrefs.SetString("MapEditor_DefaultTile", path);
+        }
+    }
+
 
     // Add menu option to open the editor
     [MenuItem("Tools/Map Editor")]
@@ -45,6 +76,19 @@ public class MapEditorWindow : EditorWindow
         // Generate button
         if (GUILayout.Button("Generate Grid"))
         {
+            //check if its null to prevent breaks
+            if (MapParent == null || defualttile == null)
+            {
+                Debug.Log("failed map generation as MapParent or defualttile is null");
+                return;
+            }
+
+            //clear the grid first before generating a new one
+            while (MapParent.transform.childCount > 0)
+            {
+                DestroyImmediate(MapParent.transform.GetChild(0).gameObject);
+            }
+
             Debug.Log($"Generating map: {mapWidth} x {mapHeight}");
 
             for (int x = 0; x < mapWidth; x++)
@@ -66,6 +110,17 @@ public class MapEditorWindow : EditorWindow
         if (GUILayout.Button("Clear Grid"))
         {
             Debug.Log("Clearing map");
+
+            if (MapParent == null)
+            {
+                Debug.Log("MapParent is null, please ensure that it is not null");
+                return;
+            }
+
+            while (MapParent.transform.childCount > 0)
+            {
+                DestroyImmediate(MapParent.transform.GetChild(0).gameObject);
+            }
         }
 
         if (GUILayout.Button("Save Map"))
