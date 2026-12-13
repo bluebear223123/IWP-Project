@@ -64,7 +64,7 @@ public class Enemy : Entity
 
         foreach (GridTile tile in allTiles)
         {
-            if (tile == null || !tile.IsWalkable)
+            if (tile == null || !tile.tileData.HasTrait(TileTraits.Walkable))
                 continue;
 
             int xDifference = Mathf.Abs(
@@ -216,7 +216,7 @@ public class Enemy : Entity
 
         foreach (GridTile tile in allTiles)
         {
-            if (tile == null || !tile.IsWalkable)
+            if (tile == null || !tile.tileData.HasTrait(TileTraits.Walkable))
                 continue;
 
             if (tile == targetTile || IsTileOccupied(tile))
@@ -616,7 +616,7 @@ public class Enemy : Entity
             if (dx + dz != 1)
                 continue;
 
-            if (!tile.IsWalkable)
+            if (!tile.tileData.HasTrait(TileTraits.Walkable))
                 continue;
 
             if (IsTileOccupied(tile))

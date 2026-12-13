@@ -164,7 +164,7 @@ public class CharacterController : Entity
     //validates the next tile if it can be added to the list of tiles to move
     bool IsValidNextTile(GridTile tile)
     {
-        if (tile == null || !tile.IsWalkable)
+        if (tile == null || !tile.tileData.HasTrait(TileTraits.Walkable))
             return false;
 
         // Check action point limit

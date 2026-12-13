@@ -2,18 +2,21 @@ using UnityEngine;
 
 public class GridTile : MonoBehaviour
 {
+    //position on the grid
     public Vector2Int gridPosition;
 
+    //the data of the tile
     public TileType tileData;
 
+    //for switching the tile colors when interacting with it
     private Renderer tileRenderer;
     private Color originalColor;
 
-    public Vector3 WorldPosition => transform.position;
-
-    public bool IsWalkable => tileData.isWalkable;
-
+    //getting the data out from tile data
+    public TileTraits Traits => tileData.traits;
     public int ActionCost => tileData.actionCost;
+    public int DamageAmt => tileData.damageAmount;
+    public int TileHealth => tileData.tilehealth;
 
     void Awake()
     {
