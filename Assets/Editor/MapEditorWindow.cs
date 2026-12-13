@@ -11,7 +11,10 @@ public class MapEditorWindow : EditorWindow
     private TileType defualttile;
     private GameObject MapParent;
     private MapData mapdata;
-    
+
+    //for showing the selected tile when changing tiles
+    private TileType selectedTile;
+
     //for having defualt settings and saving of the last settings for the tool
     private void OnEnable()
     {
@@ -125,7 +128,49 @@ public class MapEditorWindow : EditorWindow
 
         if (GUILayout.Button("Save Map"))
         {
-            Debug.Log("Saving map");
+            //check if nothing is null first
+            if (MapParent == null)
+            {
+                Debug.LogError("Map Parent has not been assigned!");
+                return;
+            }
+
+            if (mapdata == null)
+            {
+                Debug.LogError("No MapData asset has been assigned!");
+                return;
+            }
+
+            //save the width and height first
+            mapdata.width = mapWidth;
+            mapdata.height = mapHeight;
+
+            //clear the tiles that is saved
+            mapdata.tiles.Clear();
+
+            //getting all the tiles to save
+            GridTile[] gridTiles = MapParent.GetComponentsInChildren<GridTile>();
+
+            foreach (GridTile gridTile in gridTiles)
+            {
+                //skip the defualt tile as they are treated as air tiles
+                if (gridTile.tileData == defualttile)
+                    continue;
+
+                MapCellData tileData = new MapCellData();
+
+                tileData.gridPosition = gridTile.gridPosition;
+                tileData.tileData = gridTile.tileData;
+
+                mapdata.tiles.Add(tileData);
+            }
+
+            //save changes to the ScriptableObject asset
+            EditorUtility.SetDirty(mapdata);
+            AssetDatabase.SaveAssets();
+
+            Debug.Log($"Map saved! Total tiles: {mapdata.tiles.Count}");
+
         }
     }
 }
