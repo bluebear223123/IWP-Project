@@ -13,5 +13,7 @@ MonoBehaviour:
   m_Name: Ground
   m_EditorClassIdentifier: Assembly-CSharp::TileType
   tileName: Ground
-  isWalkable: 1
-  movementCost: 1
+  traits: 1
+  actionCost: 1
+  damageAmount: 0
+  tilehealth: 0
