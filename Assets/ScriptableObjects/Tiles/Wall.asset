@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Wall
   m_EditorClassIdentifier: Assembly-CSharp::TileType
   tileName: Wall
+  tilePrefab: {fileID: 1584887705470336092, guid: a27b04f2ad1daa94ca444d90efc86ed0, type: 3}
   traits: 2
   actionCost: 0
   damageAmount: 0

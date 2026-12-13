@@ -5,6 +5,7 @@ public class TileType : ScriptableObject
 {
     //tile type for handling differenttile types in the grid
     public string tileName;
+    public GameObject tilePrefab;
 
     //for the traits
     [Header("tile Traits")]
