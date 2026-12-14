@@ -1,4 +1,6 @@
 using UnityEditor;
+using System;
+using UnityEditor.TerrainTools;
 using UnityEngine;
 
 public class MapEditorWindow : EditorWindow
@@ -18,6 +20,8 @@ public class MapEditorWindow : EditorWindow
     //for having defualt settings and saving of the last settings for the tool
     private void OnEnable()
     {
+        SceneView.duringSceneGui += OnSceneGUI;
+
         mapWidth = EditorPrefs.GetInt("MapEditor_Width", 15);
         mapHeight = EditorPrefs.GetInt("MapEditor_Height", 15);
 
@@ -35,6 +39,8 @@ public class MapEditorWindow : EditorWindow
     }
     private void OnDisable()
     {
+        SceneView.duringSceneGui -= OnSceneGUI;
+
         EditorPrefs.SetInt("MapEditor_Width", mapWidth);
         EditorPrefs.SetInt("MapEditor_Height", mapHeight);
 
@@ -45,6 +51,76 @@ public class MapEditorWindow : EditorWindow
         }
     }
 
+    private void OnSceneGUI(SceneView view)
+    {
+        Event e = Event.current;
+
+        // Only handle left mouse clicks and dragging
+        if (e.button != 0 || e.alt)
+            return;
+
+        if (e.type != EventType.MouseDown &&
+            e.type != EventType.MouseDrag)
+            return;
+
+        if (selectedTile == null)
+            return;
+
+        // Convert mouse position into a world-space ray
+        Ray ray = HandleUtility.GUIPointToWorldRay(e.mousePosition);
+
+        if (Physics.Raycast(ray, out RaycastHit hit))
+        {
+            GridTile gridTile = hit.collider.GetComponentInParent<GridTile>();
+
+            if (gridTile != null)
+            {
+                ReplaceTile(gridTile, selectedTile);
+
+                e.Use();
+
+                view.Repaint();
+            }
+        }
+    }
+
+    //for replacing tiles with a new prefab
+    private void ReplaceTile(GridTile oldTile, TileType newType)
+    {
+        if (oldTile == null || newType == null || newType.tilePrefab == null)
+            return;
+
+        Vector2Int gridPosition = oldTile.gridPosition;
+        Vector3 worldPosition = oldTile.transform.position;
+        Quaternion rotation = oldTile.transform.rotation;
+        Transform parent = oldTile.transform.parent;
+
+        // Create replacement prefab
+        GameObject newTile = (GameObject)PrefabUtility.InstantiatePrefab(
+            newType.tilePrefab,
+            parent
+        );
+
+        Undo.RegisterCreatedObjectUndo(newTile, "Replace Tile");
+
+        newTile.transform.position = worldPosition;
+        newTile.transform.rotation = rotation;
+
+        GridTile gridTile = newTile.GetComponent<GridTile>();
+
+        if (gridTile == null)
+        {
+            Undo.DestroyObjectImmediate(newTile);
+            Debug.LogError("New tile prefab does not have a GridTile component!");
+            return;
+        }
+
+        gridTile.gridPosition = gridPosition;
+        gridTile.tileData = newType;
+
+        // Remove old tile with Undo support
+        Undo.DestroyObjectImmediate(oldTile.gameObject);
+    }
 
     // Add menu option to open the editor
     [MenuItem("Tools/Map Editor")]
@@ -68,6 +144,7 @@ public class MapEditorWindow : EditorWindow
 
         EditorGUILayout.Space(10);
 
+        //generation settings
         GUILayout.Label("Map gen settings", EditorStyles.boldLabel);
 
         defualttile = (TileType)EditorGUILayout.ObjectField("Default Tile",defualttile,typeof(TileType),false);
@@ -108,8 +185,16 @@ public class MapEditorWindow : EditorWindow
             }
         }
 
-        EditorGUILayout.Space(5);
+        EditorGUILayout.Space(10);
 
+        //painting settings
+        GUILayout.Label("Painting settings", EditorStyles.boldLabel);
+
+        selectedTile = (TileType)EditorGUILayout.ObjectField("Selected Tile",selectedTile,typeof(TileType),false);
+
+        EditorGUILayout.Space(10);
+
+        //clearing and saving
         if (GUILayout.Button("Clear Grid"))
         {
             Debug.Log("Clearing map");
