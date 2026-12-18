@@ -35,4 +35,22 @@ public class GridTile : MonoBehaviour
     {
         tileRenderer.material.color = originalColor;
     }
+
+    //public function to trigger on step effects for tiles
+    public void StepTileEfftect(Entity entity)
+    {
+        //check if entity is null or not
+        if (entity == null) return;
+
+        //checks the tiles if they have the trait then do the relevant things
+        if (Traits == TileTraits.DamagesEntity)
+        {
+            DamagingTileEffect(entity);
+        }
+    }
+
+    private void DamagingTileEffect(Entity entity)
+    {
+        entity.TakeDamage(DamageAmt);
+    }
 }

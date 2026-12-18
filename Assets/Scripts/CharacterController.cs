@@ -250,6 +250,9 @@ public class CharacterController : Entity
             // Update current tile
             currentTile = targetTile;
 
+            //trigger on step effects
+            targetTile.StepTileEfftect(this);
+
             // Consume action points
             ActionPoints -= targetTile.ActionCost;
 
@@ -360,49 +363,6 @@ public class CharacterController : Entity
         }
 
         affectedAttackTiles.Clear();
-    }
-
-    //might not need this no more
-    bool IsValidAttackTile(GridTile tile)
-    {
-        if (tile == null || currentTile == null)
-            return false;
-
-        int xDifference = Mathf.Abs(
-            tile.gridPosition.x - currentTile.gridPosition.x
-        );
-
-        int zDifference = Mathf.Abs(
-            tile.gridPosition.y - currentTile.gridPosition.y
-        );
-
-        // Only allow one tile in the four cardinal directions
-        if (xDifference + zDifference != 1)
-            return false;
-
-        return true;
-    }
-
-    void PerformAttack(GridTile targetTile)
-    {
-        Vector3 attackPosition = targetTile.transform.position;
-
-        // Check for colliders occupying the target tile
-        Collider[] hits = Physics.OverlapBox(
-            attackPosition + Vector3.up * 1f,
-            new Vector3(0.4f, 1f, 0.4f)
-        );
-
-        foreach (Collider hit in hits)
-        { //modify later for friendly fire
-            if (hit.TryGetComponent(out Entity entity))
-            {
-                Debug.Log("Hit: " + entity.name); //testing
-                //deal damage to the target hit
-                entity.TakeDamage(1);
-                break;
-            }
-        }
     }
     #endregion
 

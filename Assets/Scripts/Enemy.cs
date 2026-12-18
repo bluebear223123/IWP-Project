@@ -368,6 +368,9 @@ public class Enemy : Entity
 
         // Update enemy's current tile
         currentTile = targetTile;
+
+        //trigger the target tile effect
+        targetTile.StepTileEfftect(this);
     }
 
     //for determining if the enemy can attack the player if they are in range
