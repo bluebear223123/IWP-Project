@@ -11,6 +11,10 @@ public class GridLoader : MonoBehaviour
     [Header("Grid Prefabs")]
     //for storing the terrain prefabs to instantiate when generating the grid
     public GameObject[] terrainPrefabs;
+
+    //for storing the maps that could appear
+    public MapData[] Maps;
+
     //for storing the players and enemies to spawn them in after grid gen
     public GameObject[] playerPrefabs;
     public GameObject[] enemyPrefabs;
@@ -19,24 +23,42 @@ public class GridLoader : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        GenerateGrid(15, 15);
+        GenerateGrid();
     }
 
     //function to call to generate the grid [can make it more complex ltr]
-    public void GenerateGrid(int width, int height)
+    public void GenerateGrid()
     {
-        for (int x = 0; x < width; x++)
-        {
-            for (int z = 0; z < height; z++)
-            {
-                Vector3 position = new Vector3(x, 0, z);
+        if (Maps == null || Maps.Length == 0) return;
 
-                GameObject newTile = Instantiate(terrainPrefabs[0], position, Quaternion.identity, GridParent.transform);
-            
-                GridTile gridTile = newTile.GetComponent<GridTile>();
-                gridTile.gridPosition = new Vector2Int(x, z);
-            }
+        MapData Currentmap = MapRandomiser();
+
+        int width = Currentmap.width;
+        int height = Currentmap.height;
+
+        foreach (MapCellData tile in Currentmap.tiles)
+        {
+            Vector3 position = new Vector3(tile.gridPosition.x, 0, tile.gridPosition.y);
+
+            GameObject newTile = Instantiate(tile.tileData.tilePrefab, position, Quaternion.identity, GridParent.transform);
+
+            GridTile gridTile = newTile.GetComponent<GridTile>();
+            gridTile.gridPosition = tile.gridPosition;
         }
+
+
+        //for (int x = 0; x < width; x++)
+        //{
+        //    for (int z = 0; z < height; z++)
+        //    {
+        //        Vector3 position = new Vector3(x, 0, z);
+
+        //        GameObject newTile = Instantiate(terrainPrefabs[0], position, Quaternion.identity, GridParent.transform);
+            
+        //        GridTile gridTile = newTile.GetComponent<GridTile>();
+        //        gridTile.gridPosition = new Vector2Int(x, z);
+        //    }
+        //}
 
         SpawnPlayersAndEnemies();
     }
@@ -66,5 +88,12 @@ public class GridLoader : MonoBehaviour
 
         //set up complete so start combat[temp]
         GameManager.Instance.StartRound();
+    }
+
+    private MapData MapRandomiser()
+    {
+        int mapindex = Random.Range(0, Maps.Length);
+
+        return Maps[mapindex];
     }
 }
