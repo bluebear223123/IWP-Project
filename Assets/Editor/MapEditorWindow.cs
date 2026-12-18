@@ -1,7 +1,6 @@
 using UnityEditor;
-using System;
-using UnityEditor.TerrainTools;
 using UnityEngine;
+using System.Collections.Generic;
 
 public class MapEditorWindow : EditorWindow
 {
@@ -14,8 +13,20 @@ public class MapEditorWindow : EditorWindow
     private GameObject MapParent;
     private MapData mapdata;
 
-    //for showing the selected tile when changing tiles
-    private TileType selectedTile;
+    // All available tile types
+    private List<TileType> availableTiles = new List<TileType>();
+
+    // Dropdown selection
+    private int selectedTileIndex = 0;
+
+    // Tiles selected in the Scene View
+    private List<GridTile> selectedTiles = new List<GridTile>();
+
+    // Folder containing all TileType assets
+    private const string tileFolder = "Assets/ScriptableObjects/Tiles";
+
+    //for indicator of the selected tile
+    private Dictionary<GridTile, Color> originalColors = new Dictionary<GridTile, Color>();
 
     //for having defualt settings and saving of the last settings for the tool
     private void OnEnable()
@@ -26,6 +37,9 @@ public class MapEditorWindow : EditorWindow
         mapHeight = EditorPrefs.GetInt("MapEditor_Height", 15);
 
         string savedPath = EditorPrefs.GetString("MapEditor_DefaultTile", "");
+
+        //load the tile types here
+        LoadTileTypes();
 
         if (!string.IsNullOrEmpty(savedPath))
         {
@@ -51,76 +65,8 @@ public class MapEditorWindow : EditorWindow
         }
     }
 
-    private void OnSceneGUI(SceneView view)
-    {
-        Event e = Event.current;
 
-        // Only handle left mouse clicks and dragging
-        if (e.button != 0 || e.alt)
-            return;
-
-        if (e.type != EventType.MouseDown &&
-            e.type != EventType.MouseDrag)
-            return;
-
-        if (selectedTile == null)
-            return;
-
-        // Convert mouse position into a world-space ray
-        Ray ray = HandleUtility.GUIPointToWorldRay(e.mousePosition);
-
-        if (Physics.Raycast(ray, out RaycastHit hit))
-        {
-            GridTile gridTile = hit.collider.GetComponentInParent<GridTile>();
-
-            if (gridTile != null)
-            {
-                ReplaceTile(gridTile, selectedTile);
-
-                e.Use();
-
-                view.Repaint();
-            }
-        }
-    }
-
-    //for replacing tiles with a new prefab
-    private void ReplaceTile(GridTile oldTile, TileType newType)
-    {
-        if (oldTile == null || newType == null || newType.tilePrefab == null)
-            return;
-
-        Vector2Int gridPosition = oldTile.gridPosition;
-        Vector3 worldPosition = oldTile.transform.position;
-        Quaternion rotation = oldTile.transform.rotation;
-        Transform parent = oldTile.transform.parent;
-
-        // Create replacement prefab
-        GameObject newTile = (GameObject)PrefabUtility.InstantiatePrefab(
-            newType.tilePrefab,
-            parent
-        );
-
-        Undo.RegisterCreatedObjectUndo(newTile, "Replace Tile");
-
-        newTile.transform.position = worldPosition;
-        newTile.transform.rotation = rotation;
-
-        GridTile gridTile = newTile.GetComponent<GridTile>();
-
-        if (gridTile == null)
-        {
-            Undo.DestroyObjectImmediate(newTile);
-            Debug.LogError("New tile prefab does not have a GridTile component!");
-            return;
-        }
-
-        gridTile.gridPosition = gridPosition;
-        gridTile.tileData = newType;
-
-        // Remove old tile with Undo support
-        Undo.DestroyObjectImmediate(oldTile.gameObject);
-    }
+    
 
     // Add menu option to open the editor
     [MenuItem("Tools/Map Editor")]
@@ -181,6 +127,8 @@ public class MapEditorWindow : EditorWindow
 
                     GridTile gridTile = newTile.GetComponent<GridTile>();
                     gridTile.gridPosition = new Vector2Int(x, z);
+
+                    gridTile.tileData = defualttile;
                 }
             }
         }
@@ -188,9 +136,32 @@ public class MapEditorWindow : EditorWindow
         EditorGUILayout.Space(10);
 
         //painting settings
-        GUILayout.Label("Painting settings", EditorStyles.boldLabel);
+        GUILayout.Label("Tile Editing", EditorStyles.boldLabel);
 
-        selectedTile = (TileType)EditorGUILayout.ObjectField("Selected Tile",selectedTile,typeof(TileType),false);
+        DrawTileDropdown();
+
+        EditorGUILayout.LabelField("Selected Tiles", selectedTiles.Count.ToString());
+
+        GUI.enabled = selectedTiles.Count > 0 && availableTiles.Count > 0;
+
+        if (GUILayout.Button("Replace Selected Tiles"))
+        {
+            ReplaceSelectedTiles();
+        }
+
+        GUI.enabled = true;
+
+        if (GUILayout.Button("Deselect All"))
+        {
+            foreach (GridTile tile in selectedTiles)
+            {
+                RestoreTileColor(tile);
+            }
+
+            selectedTiles.Clear();
+            SceneView.RepaintAll();
+            Repaint();
+        }
 
         EditorGUILayout.Space(10);
 
@@ -256,6 +227,219 @@ public class MapEditorWindow : EditorWindow
 
             Debug.Log($"Map saved! Total tiles: {mapdata.tiles.Count}");
 
+        }
+    }
+
+    //get the tile types 
+    private void LoadTileTypes()
+    {
+        availableTiles.Clear();
+
+        string[] guids = AssetDatabase.FindAssets(
+            "t:TileType",
+            new[] { tileFolder }
+        );
+
+        foreach (string guid in guids)
+        {
+            string path = AssetDatabase.GUIDToAssetPath(guid);
+
+            TileType tile = AssetDatabase.LoadAssetAtPath<TileType>(path);
+
+            if (tile != null)
+            {
+                availableTiles.Add(tile);
+            }
+        }
+
+        availableTiles.Sort((a, b) =>
+            string.Compare(a.tileName, b.tileName)
+        );
+    }
+
+    //Create the drop down for showing the tile types
+    private void DrawTileDropdown()
+    {
+        if (availableTiles.Count == 0)
+        {
+            EditorGUILayout.HelpBox(
+                "No TileType assets found. Check your tile folder path.",
+                MessageType.Warning
+            );
+
+            return;
+        }
+
+        // Create dropdown names from the TileType assets
+        string[] tileNames = availableTiles.ConvertAll(
+            tile => tile.tileName
+        ).ToArray();
+
+        selectedTileIndex = Mathf.Clamp(
+            selectedTileIndex,
+            0,
+            availableTiles.Count - 1
+        );
+
+        selectedTileIndex = EditorGUILayout.Popup(
+            "Replacement Tile",
+            selectedTileIndex,
+            tileNames
+        );
+    }
+
+    //for getting the clicks on screen
+    private void OnSceneGUI(SceneView view)
+    {
+        Event e = Event.current;
+
+        if (e.button != 0 || e.alt)
+            return;
+
+        if (e.type != EventType.MouseDown)
+            return;
+
+        Ray ray = HandleUtility.GUIPointToWorldRay(e.mousePosition);
+
+        if (Physics.Raycast(ray, out RaycastHit hit))
+        {
+            GridTile gridTile = hit.collider.GetComponentInParent<GridTile>();
+
+            if (gridTile != null)
+            {
+                // Ctrl + click adds/removes tiles
+                if (e.control)
+                {
+                    if (selectedTiles.Contains(gridTile))
+                    {
+                        selectedTiles.Remove(gridTile);
+                        RestoreTileColor(gridTile);
+                    }
+                    else
+                    {
+                        selectedTiles.Add(gridTile);
+                        HighlightTile(gridTile);
+                    }
+                }
+                else
+                {
+                    foreach (GridTile tile in selectedTiles)
+                    {
+                        RestoreTileColor(tile);
+                    }
+
+                    // Normal click selects only one tile
+                    selectedTiles.Clear();
+                    selectedTiles.Add(gridTile);
+                    HighlightTile(gridTile);
+                }
+
+                e.Use();
+
+                view.Repaint();
+                Repaint();
+            }
+        }
+    }
+
+    //for replacing tiles with a new prefab
+    private void ReplaceSelectedTiles()
+    {
+        if (availableTiles.Count == 0)
+            return;
+
+        TileType replacementType = availableTiles[selectedTileIndex];
+
+        if (replacementType == null || replacementType.tilePrefab == null)
+            return;
+
+        // Copy the selection because the original objects will be destroyed
+        List<GridTile> tilesToReplace = new List<GridTile>(selectedTiles);
+
+        // Clear selection before replacing
+        selectedTiles.Clear();
+
+        foreach (GridTile tile in tilesToReplace)
+        {
+            if (tile == null)
+                continue;
+
+            ReplaceTile(tile, replacementType);
+        }
+
+        SceneView.RepaintAll();
+        Repaint();
+    }
+
+    //for replacing tiles with a new prefab
+    private void ReplaceTile(GridTile oldTile, TileType newType)
+    {
+        if (oldTile == null || newType == null || newType.tilePrefab == null)
+            return;
+
+        Vector2Int gridPosition = oldTile.gridPosition;
+        Vector3 worldPosition = oldTile.transform.position;
+        Quaternion rotation = oldTile.transform.rotation;
+        Transform parent = oldTile.transform.parent;
+
+        // Create replacement prefab
+        GameObject newTile = (GameObject)PrefabUtility.InstantiatePrefab(
+            newType.tilePrefab,
+            parent
+        );
+
+        Undo.RegisterCreatedObjectUndo(newTile, "Replace Tile");
+
+        newTile.transform.position = worldPosition;
+        newTile.transform.rotation = rotation;
+
+        GridTile gridTile = newTile.GetComponent<GridTile>();
+
+        if (gridTile == null)
+        {
+            Undo.DestroyObjectImmediate(newTile);
+            Debug.LogError("New tile prefab does not have a GridTile component!");
+            return;
+        }
+
+        gridTile.gridPosition = gridPosition;
+        gridTile.tileData = newType;
+
+        // Remove old tile with Undo support
+        Undo.DestroyObjectImmediate(oldTile.gameObject);
+    }
+
+    //highlights and indicators for the tiles
+    private void HighlightTile(GridTile tile)
+    {
+        Renderer renderer = tile.GetComponentInChildren<Renderer>();
+
+        if (renderer == null)
+            return;
+
+        // Store original colour if not already stored
+        if (!originalColors.ContainsKey(tile))
+        {
+            originalColors.Add(tile, renderer.sharedMaterial.color);
+        }
+
+        renderer.sharedMaterial.color = Color.yellow;
+    }
+
+    private void RestoreTileColor(GridTile tile)
+    {
+        if (tile == null)
+            return;
+
+        Renderer renderer = tile.GetComponentInChildren<Renderer>();
+
+        if (renderer == null)
+            return;
+
+        if (originalColors.TryGetValue(tile, out Color originalColor))
+        {
+            renderer.sharedMaterial.color = originalColor;
+            originalColors.Remove(tile);
         }
     }
 }
