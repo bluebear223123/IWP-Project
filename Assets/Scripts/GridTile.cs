@@ -42,8 +42,10 @@ public class GridTile : MonoBehaviour
         //check if entity is null or not
         if (entity == null) return;
 
+        Debug.Log("triggering tile effect");
+
         //checks the tiles if they have the trait then do the relevant things
-        if (Traits == TileTraits.DamagesEntity)
+        if (Traits.HasFlag(TileTraits.DamagesEntity))
         {
             DamagingTileEffect(entity);
         }
@@ -52,5 +54,6 @@ public class GridTile : MonoBehaviour
     private void DamagingTileEffect(Entity entity)
     {
         entity.TakeDamage(DamageAmt);
+        Debug.Log("tile is doing dmg now");
     }
 }
