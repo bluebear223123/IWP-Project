@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Spikes
   m_EditorClassIdentifier: Assembly-CSharp::TileType
   tileName: Spikes
-  tilePrefab: {fileID: 0}
+  tilePrefab: {fileID: 1584887705470336092, guid: cdf7893228a876e4092117fe980230e7, type: 3}
   traits: 5
   actionCost: 1
   damageAmount: 10

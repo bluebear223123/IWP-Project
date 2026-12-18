@@ -621,6 +621,7 @@ MonoBehaviour:
   terrainPrefabs:
   - {fileID: 1584887705470336092, guid: ea23f2817f4eb7c40b29056c9e41bf37, type: 3}
   - {fileID: 1584887705470336092, guid: a27b04f2ad1daa94ca444d90efc86ed0, type: 3}
+  - {fileID: 1584887705470336092, guid: cdf7893228a876e4092117fe980230e7, type: 3}
   playerPrefabs:
   - {fileID: 7990623229844936916, guid: b23f2922f33788f4cba3a47fdb693652, type: 3}
   - {fileID: 1191959732162260050, guid: 91cf0c01c21ceff47afc1f775c32d9ba, type: 3}
