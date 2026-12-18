@@ -7,6 +7,13 @@ public class MapData : ScriptableObject
     public int width;
     public int height;
 
+    [Header("Player Spawn Points")]
+    public List<Vector2Int> playerSpawnPoints = new List<Vector2Int>();
+
+    [Header("Enemy Spawn Points")]
+    public List<Vector2Int> enemySpawnPoints = new List<Vector2Int>();
+
+    [Header("Tiles")]
     public List<MapCellData> tiles = new List<MapCellData>();
 }
 
