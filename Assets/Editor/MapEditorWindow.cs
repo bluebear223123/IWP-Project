@@ -26,7 +26,7 @@ public class MapEditorWindow : EditorWindow
     private const string tileFolder = "Assets/ScriptableObjects/Tiles";
 
     //for indicator of the selected tile
-    private Dictionary<GridTile, Color> originalColors = new Dictionary<GridTile, Color>();
+    private Dictionary<Renderer, MaterialPropertyBlock> originalBlocks = new Dictionary<Renderer, MaterialPropertyBlock>();
 
     //for having defualt settings and saving of the last settings for the tool
     private void OnEnable()
@@ -412,18 +412,37 @@ public class MapEditorWindow : EditorWindow
     //highlights and indicators for the tiles
     private void HighlightTile(GridTile tile)
     {
-        Renderer renderer = tile.GetComponentInChildren<Renderer>();
-
-        if (renderer == null)
+        if (tile == null)
             return;
 
-        // Store original colour if not already stored
-        if (!originalColors.ContainsKey(tile))
-        {
-            originalColors.Add(tile, renderer.sharedMaterial.color);
-        }
+        Renderer[] renderers = tile.GetComponentsInChildren<Renderer>();
 
-        renderer.sharedMaterial.color = Color.yellow;
+        foreach (Renderer renderer in renderers)
+        {
+            if (renderer == null)
+                continue;
+
+            // Only save the original properties once
+            if (!originalBlocks.ContainsKey(renderer))
+            {
+                MaterialPropertyBlock originalBlock = new MaterialPropertyBlock();
+
+                renderer.GetPropertyBlock(originalBlock);
+
+                originalBlocks.Add(renderer, originalBlock);
+            }
+
+            // Get the current properties
+            MaterialPropertyBlock block = new MaterialPropertyBlock();
+
+            renderer.GetPropertyBlock(block);
+
+            // Apply the highlight colour
+            block.SetColor("_BaseColor", Color.yellow);
+            block.SetColor("_Color", Color.yellow);
+
+            renderer.SetPropertyBlock(block);
+        }
     }
 
     private void RestoreTileColor(GridTile tile)
@@ -431,15 +450,20 @@ public class MapEditorWindow : EditorWindow
         if (tile == null)
             return;
 
-        Renderer renderer = tile.GetComponentInChildren<Renderer>();
+        Renderer[] renderers = tile.GetComponentsInChildren<Renderer>();
 
-        if (renderer == null)
-            return;
-
-        if (originalColors.TryGetValue(tile, out Color originalColor))
+        foreach (Renderer renderer in renderers)
         {
-            renderer.sharedMaterial.color = originalColor;
-            originalColors.Remove(tile);
+            if (renderer == null)
+                continue;
+
+            // Restore the original properties
+            if (originalBlocks.TryGetValue(renderer, out MaterialPropertyBlock originalBlock))
+            {
+                renderer.SetPropertyBlock(originalBlock);
+
+                originalBlocks.Remove(renderer);
+            }
         }
     }
 }
