@@ -38,6 +38,9 @@ public class CharacterController : Entity
 
     private GridTile selectedAttackTile;
 
+    //for highlighting movment tiles
+    private List<GridTile> highlightedMovementTiles = new List<GridTile>();
+
     private void Awake()
     {
         InitaiseData();
@@ -86,6 +89,7 @@ public class CharacterController : Entity
         // Player is selecting movement tiles
         if (canMove && !confirmMove)
         {
+            UpdateMovementHighlight();
             HandleTileSelection();
         }
 
@@ -123,8 +127,11 @@ public class CharacterController : Entity
                     {
                         selectedPath.Add(tile);
 
+                        //tile is valid, increase the total movment cost currently being used
+                        totalmovementcost += tile.ActionCost;
+
                         // Highlight selected tile
-                        tile.setHighlight(Color.red);
+                        tile.setHighlight(Color.green);
                     }
                     else
                     {
@@ -219,9 +226,6 @@ public class CharacterController : Entity
         if (occupied)
             return false;
 
-        //tile is valid, increase the total movment cost currently being used
-        totalmovementcost += tile.ActionCost;
-
         return true;
     }
 
@@ -277,6 +281,76 @@ public class CharacterController : Entity
 
         selectedPath.Clear();
         currentPathIndex = 0;
+    }
+
+    private List<GridTile> GetAdjacentTiles(GridTile centerTile)
+    {
+        List<GridTile> adjacentTiles = new List<GridTile>();
+
+        if (centerTile == null)
+            return adjacentTiles;
+
+        Vector2Int currentPosition = centerTile.gridPosition;
+
+        // Four possible directions
+        Vector2Int[] directions =
+        {
+        new Vector2Int(0, 1),  // Up
+        new Vector2Int(0, -1), // Down
+        new Vector2Int(1, 0),  // Right
+        new Vector2Int(-1, 0)  // Left
+        };
+
+        foreach (Vector2Int direction in directions)
+        {
+            Vector2Int targetPosition = currentPosition + direction;
+
+            GridTile adjacentTile =
+                GridLoader.Instance.GetTileAtPosition(targetPosition);
+
+            if (adjacentTile != null)
+            {
+                adjacentTiles.Add(adjacentTile);
+            }
+        }
+
+        return adjacentTiles;
+    }
+
+    void UpdateMovementHighlight()
+    {
+        // Reset previously highlighted movement tiles
+        foreach (GridTile tile in highlightedMovementTiles)
+        {
+            if (tile != null)
+                tile.resetHighlight();
+        }
+
+        highlightedMovementTiles.Clear();
+
+        // Keep selected path green
+        foreach (GridTile tile in selectedPath)
+        {
+            tile.setHighlight(Color.green);
+        }
+
+        // Find the last tile in the selected path
+        GridTile previousTile = currentTile;
+
+        if (selectedPath.Count > 0)
+            previousTile = selectedPath[selectedPath.Count - 1];
+
+        // Retrieve adjacent tiles
+        List<GridTile> adjacentTiles = GetAdjacentTiles(previousTile);
+
+        foreach (GridTile tile in adjacentTiles)
+        {
+            if (IsValidNextTile(tile))
+            {
+                tile.setHighlight(Color.red);
+                highlightedMovementTiles.Add(tile);
+            }
+        }
     }
     #endregion
 

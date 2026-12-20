@@ -5,6 +5,7 @@ public class GridLoader : MonoBehaviour
 {
     //this is a manager class for generating the grid and spawning the entities
 
+    public static GridLoader Instance;
 
     //for helping organise the hirachy of the grid when spawning the tiles
     public GameObject GridParent;
@@ -20,6 +21,21 @@ public class GridLoader : MonoBehaviour
     public GameObject[] playerPrefabs;
     public GameObject[] enemyPrefabs;
 
+    //for storing references to all the tiles
+    Dictionary<Vector2Int, GridTile> spawnedTiles = new Dictionary<Vector2Int, GridTile>();
+
+    private void Awake()
+    {
+        //create the instance
+        if (Instance == null)
+        {
+            Instance = this;
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
+    }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -34,8 +50,9 @@ public class GridLoader : MonoBehaviour
 
         MapData Currentmap = MapRandomiser();
 
-        //for spawning entities later
-        Dictionary<Vector2Int, GridTile> spawnedTiles = new Dictionary<Vector2Int, GridTile>();
+        //clear the dict first
+        spawnedTiles.Clear();
+        
 
         foreach (MapCellData tile in Currentmap.tiles)
         {
@@ -58,11 +75,11 @@ public class GridLoader : MonoBehaviour
             spawnedTiles[tile.gridPosition] = gridTile;
         }
 
-        SpawnPlayersAndEnemies(Currentmap, spawnedTiles);
+        SpawnPlayersAndEnemies(Currentmap);
     }
 
     //temp function for instantiating players and enemies after grid gen
-    public void SpawnPlayersAndEnemies(MapData map, Dictionary<Vector2Int, GridTile> spawnedTiles)
+    public void SpawnPlayersAndEnemies(MapData map)
     {
         //both players and enemies share this occupied list
         HashSet<Vector2Int> occupiedPositions = new HashSet<Vector2Int>();
@@ -73,7 +90,7 @@ public class GridLoader : MonoBehaviour
             if (prefab == null)
                 continue;
 
-            if (!TryGetRandomSpawn(map.playerSpawnPoints, occupiedPositions, spawnedTiles, out GridTile spawnTile))
+            if (!TryGetRandomSpawn(map.playerSpawnPoints, occupiedPositions, out GridTile spawnTile))
             {
                 Debug.LogWarning("Not enough available player spawn points!");
                 break;
@@ -101,7 +118,7 @@ public class GridLoader : MonoBehaviour
             if (prefab == null)
                 continue;
 
-            if (!TryGetRandomSpawn(map.enemySpawnPoints, occupiedPositions, spawnedTiles, out GridTile spawnTile))
+            if (!TryGetRandomSpawn(map.enemySpawnPoints, occupiedPositions, out GridTile spawnTile))
             {
                 Debug.LogWarning("Not enough available enemy spawn points!");
                 break;
@@ -123,29 +140,6 @@ public class GridLoader : MonoBehaviour
             }
         }
 
-        //Vector2Int playerspawn1 = GetRandomPlayerSpawn(map);
-        //Vector2Int playerspawn2 = GetRandomPlayerSpawn(map);
-
-        //GameObject player = Instantiate(playerPrefabs[0], new Vector3(playerspawn1.x, 1, playerspawn1.y), Quaternion.identity);
-        //GameObject enemy = Instantiate(enemyPrefabs[0], new Vector3(0, 1, 0), Quaternion.identity);
-        //GameObject player2 = Instantiate(playerPrefabs[1], new Vector3(playerspawn2.x,1,playerspawn2.y), Quaternion.identity);
-        //GameObject enemy2 = Instantiate(enemyPrefabs[1], new Vector3(1, 1, 1), Quaternion.identity);
-
-        //CharacterController playerController = player.GetComponent<CharacterController>();
-        //CharacterController playerController2 = player2.GetComponent<CharacterController>();
-        //Enemy enemy1 = enemy.GetComponent<Enemy>();
-        //Enemy enemy2e = enemy2.GetComponent<Enemy>();
-
-
-        ////UIManager.Instance.playerController = playerController;
-
-        
-
-        //playerController.SetCurrentTile(GridParent.transform.GetChild(14 * 15 + 14).GetComponent<GridTile>());
-        //playerController2.SetCurrentTile(GridParent.transform.GetChild(13 * 15 + 13).GetComponent<GridTile>());
-        //enemy1.SetCurrentTile(GridParent.transform.GetChild(0).GetComponent<GridTile>());
-        //enemy2e.SetCurrentTile(GridParent.transform.GetChild(1 * 15 + 1).GetComponent<GridTile>());
-
         //set up complete so start combat
         GameManager.Instance.StartRound();
     }
@@ -159,7 +153,7 @@ public class GridLoader : MonoBehaviour
     }
 
     //returns the random spawn point for entities
-    private bool TryGetRandomSpawn(List<Vector2Int> spawnPoints, HashSet<Vector2Int> occupiedPositions, Dictionary<Vector2Int, GridTile> spawnedTiles, out GridTile selectedTile)
+    private bool TryGetRandomSpawn(List<Vector2Int> spawnPoints, HashSet<Vector2Int> occupiedPositions, out GridTile selectedTile)
     {
         selectedTile = null;
 
@@ -194,5 +188,15 @@ public class GridLoader : MonoBehaviour
         occupiedPositions.Add(selectedPosition);
 
         return true;
+    }
+
+    public GridTile GetTileAtPosition(Vector2Int position)
+    {
+        if (spawnedTiles.TryGetValue(position, out GridTile tile))
+        {
+            return tile;
+        }
+
+        return null;
     }
 }
