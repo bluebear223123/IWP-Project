@@ -56,7 +56,7 @@ public class GridLoader : MonoBehaviour
 
         foreach (MapCellData tile in Currentmap.tiles)
         {
-            Vector3 position = new Vector3(tile.gridPosition.x, 0, tile.gridPosition.y);
+            Vector3 position = new Vector3(tile.gridPosition.x, tile.tileData.tilePrefab.transform.position.y, tile.gridPosition.y);
 
             GameObject newTile = Instantiate(tile.tileData.tilePrefab, position, Quaternion.identity, GridParent.transform);
 
@@ -84,6 +84,8 @@ public class GridLoader : MonoBehaviour
         //both players and enemies share this occupied list
         HashSet<Vector2Int> occupiedPositions = new HashSet<Vector2Int>();
 
+        Vector3 yincrease = new Vector3(0, 2, 0);
+
         //spawn the players
         foreach (GameObject prefab in playerPrefabs)
         {
@@ -96,7 +98,7 @@ public class GridLoader : MonoBehaviour
                 break;
             }
 
-            Vector3 spawnPosition = spawnTile.transform.position + Vector3.up;
+            Vector3 spawnPosition = spawnTile.transform.position + yincrease;
 
             GameObject player = Instantiate(prefab, spawnPosition, Quaternion.identity);
 
@@ -124,7 +126,7 @@ public class GridLoader : MonoBehaviour
                 break;
             }
 
-            Vector3 spawnPosition = spawnTile.transform.position + Vector3.up;
+            Vector3 spawnPosition = spawnTile.transform.position + yincrease;
 
             GameObject enemy = Instantiate(prefab, spawnPosition, Quaternion.identity);
 
