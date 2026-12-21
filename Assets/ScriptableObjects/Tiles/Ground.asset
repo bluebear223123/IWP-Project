@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Ground
   m_EditorClassIdentifier: Assembly-CSharp::TileType
   tileName: Ground
-  tilePrefab: {fileID: 1584887705470336092, guid: ea23f2817f4eb7c40b29056c9e41bf37, type: 3}
+  tilePrefab: {fileID: 5950162955838310511, guid: 940938a1b6fd1df49b1feccb7448d69e, type: 3}
   traits: 17
   actionCost: 1
   damageAmount: 0
