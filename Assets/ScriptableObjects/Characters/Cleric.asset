@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b71505407ea962147aada45cf0b9fc1e, type: 3}
+  m_Name: Cleric
+  m_EditorClassIdentifier: Assembly-CSharp::EntityStats
+  Name: Cleric
+  Icon: {fileID: 0}
+  side: 0
+  MaxHealth: 5
+  MaxMana: 20
+  BasePDamage: 0
+  BaseMDamage: 0
+  BaseDefense: 0
+  Speed: 3
+  MaxActionPoints: 4
+  ManaRegenAmt: 0.2
+  Attacks:
+  - {fileID: 11400000, guid: 21a40b39e83bf7d489d32e9c7a0c47bf, type: 2}
