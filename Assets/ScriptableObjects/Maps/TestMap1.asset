@@ -17,7 +17,9 @@ MonoBehaviour:
   wallTile: {fileID: 11400000, guid: 9d7609d079942e24c94ea6eccb4a9e6f, type: 2}
   groundTile: {fileID: 11400000, guid: 3b1090e61c06c0342b6776784c13f3e0, type: 2}
   hazardScale: 3
-  HazardRatios: []
+  HazardRatios:
+  - tileData: {fileID: 11400000, guid: a61a9c898cf1a284a987f347b8abbf26, type: 2}
+    ratio: 0.2
   minRooms: 8
   maxRooms: 12
   minRoomWidth: 3
