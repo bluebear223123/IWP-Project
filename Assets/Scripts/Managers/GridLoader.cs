@@ -44,43 +44,112 @@ public class GridLoader : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        GenerateRoomPerlinNoiseGrid();
+        GenerateGrid();
     }
 
-    //function to call to generate the grid [can make it more complex ltr]
+    //function to call to generate the grid
     public void GenerateGrid()
     {
-        if (Maps == null || Maps.Length == 0) return;
+        if (Maps == null || Maps.Length == 0)
+            return;
 
-        MapData Currentmap = MapRandomiser();
+        MapData currentMap = MapRandomiser();
 
-        //clear the dict first
+        if (currentMap == null)
+            return;
+
         spawnedTiles.Clear();
-        
 
-        foreach (MapCellData tile in Currentmap.tiles)
+        // Clear previous tiles
+        foreach (Transform child in GridParent.transform)
         {
-            Vector3 position = new Vector3(tile.gridPosition.x, tile.tileData.tilePrefab.transform.position.y, tile.gridPosition.y);
-
-            GameObject newTile = Instantiate(tile.tileData.tilePrefab, position, Quaternion.identity, GridParent.transform);
-
-            GridTile gridTile = newTile.GetComponent<GridTile>();
-
-            //check if it is null or not
-            if (gridTile == null)
-            {
-                Debug.LogWarning("Tile prefab is missing GridTile!");
-                continue;
-            }
-
-            gridTile.gridPosition = tile.gridPosition;
-
-            //add to the list
-            spawnedTiles[tile.gridPosition] = gridTile;
+            Destroy(child.gameObject);
         }
 
-        SpawnPlayersAndEnemies(Currentmap);
+        // Clear previous room data
+        generatedRooms.Clear();
+
+        // Generate a new random seed
+        int seed = Random.Range(0, 100000);
+
+        float seedX = seed * 0.1234f;
+        float seedY = seed * 0.5678f;
+
+        //Generate room layouts
+        GenerateRooms(currentMap);
+
+        //Carve out room interiors
+        CarveRooms(currentMap);
+
+        //Connect rooms using corridors
+        GenerateCorridors(currentMap);
+
+        //Generate tiles based on the layout
+        for (int x = 0; x < currentMap.width; x++)
+        {
+            for (int y = 0; y < currentMap.height; y++)
+            {
+                TileType selectedTile;
+
+                // Outside rooms and corridors = wall
+                if (!walkableArea[x, y])
+                {
+                    selectedTile = currentMap.wallTile;
+                }
+                else
+                {
+                    // Apply Perlin noise to walkable areas
+                    float hazardNoise = Mathf.PerlinNoise(
+                        (x + seedX + 1000f) / currentMap.hazardScale,
+                        (y + seedY + 1000f) / currentMap.hazardScale
+                    );
+
+                    selectedTile = GetTileType(currentMap, hazardNoise);
+                }
+
+                if (selectedTile == null ||
+                    selectedTile.tilePrefab == null)
+                {
+                    Debug.LogWarning(
+                        $"Missing tile prefab at ({x}, {y})"
+                    );
+                    continue;
+                }
+
+                Vector2Int gridPosition = new Vector2Int(x, y);
+
+                Vector3 position = new Vector3(
+                    x,
+                    selectedTile.tilePrefab.transform.position.y,
+                    y
+                );
+
+                GameObject newTile = Instantiate(
+                    selectedTile.tilePrefab,
+                    position,
+                    Quaternion.identity,
+                    GridParent.transform
+                );
+
+                GridTile gridTile = newTile.GetComponent<GridTile>();
+
+                if (gridTile == null)
+                {
+                    Debug.LogWarning("Missing GridTile component!");
+                    Destroy(newTile);
+                    continue;
+                }
+
+                gridTile.gridPosition = gridPosition;
+
+                spawnedTiles[gridPosition] = gridTile;
+            }
+        }
+
+        //Spawn entities
+        SpawnPlayersAndEnemies(currentMap);
     }
+
 
     //temp function for instantiating players and enemies after grid gen
     public void SpawnPlayersAndEnemies(MapData map)
@@ -206,91 +275,35 @@ public class GridLoader : MonoBehaviour
         return null;
     }
 
-
-    public void GeneratePerlinNoiseGrid()
-    {
-        if (Maps == null || Maps.Length == 0)
-            return;
-
-        MapData currentMap = MapRandomiser();
-
-        // Clear previous tiles
-        spawnedTiles.Clear();
-
-        foreach (Transform child in GridParent.transform)
-        {
-            Destroy(child.gameObject);
-        }
-
-        // Generate a new random seed
-        int seed = Random.Range(0, 100000);
-
-        // Random offsets give us a different noise pattern
-        float seedX = seed * 0.1234f;
-        float seedY = seed * 0.5678f;
-
-        for (int x = 0; x < currentMap.width; x++)
-        {
-            for (int y = 0; y < currentMap.height; y++)
-            {
-                float noise = Mathf.PerlinNoise((x + seedX) / currentMap.noiseScale,(y + seedY) / currentMap.noiseScale);
-
-                GameObject selectedPrefab = GetTilePrefab(currentMap, noise);
-
-                Vector2Int gridPosition = new Vector2Int(x, y);
-
-                Vector3 position = new Vector3(x, selectedPrefab.transform.position.y, y);
-
-                GameObject newTile = Instantiate(selectedPrefab, position, Quaternion.identity, GridParent.transform);
-
-                GridTile gridTile = newTile.GetComponent<GridTile>();
-
-                if (gridTile == null)
-                {
-                    Debug.LogWarning("Tile prefab is missing GridTile!");
-                    Destroy(newTile);
-                    continue;
-                }
-
-                gridTile.gridPosition = gridPosition;
-
-                spawnedTiles[gridPosition] = gridTile;
-            }
-        }
-
-        // Spawn entities after grid generation
-        SpawnPlayersAndEnemies(currentMap);
-    }
-
-
-    private GameObject GetTilePrefab(MapData map, float noise)
+    //for hazard noise generation
+    private TileType GetTileType(MapData map, float noise)
     {
         float currentRatio = 0f;
 
-        foreach (TileRatio tileRatio in map.tileRatios)
+        foreach (TileRatio HazardRatio in map.HazardRatios)
         {
-            if (tileRatio.tileData == null || tileRatio.tileData.tilePrefab == null)
+            if (HazardRatio.tileData == null || HazardRatio.tileData.tilePrefab == null)
             {
                 continue;
             }
 
-            currentRatio += tileRatio.ratio;
+            currentRatio += HazardRatio.ratio;
 
             if (noise < currentRatio)
             {
-                return tileRatio.tileData.tilePrefab;
+                return HazardRatio.tileData;
             }
         }
 
-        // Fallback to the last valid tile
-        if (map.tileRatios.Count > 0)
+        // Fallback to the ground
+        if (map.HazardRatios.Count > 0)
         {
-            for (int i = map.tileRatios.Count - 1; i >= 0; i--)
+            for (int i = map.HazardRatios.Count - 1; i >= 0; i--)
             {
-                if (map.tileRatios[i].tileData != null &&
-                    map.tileRatios[i].tileData.tilePrefab != null)
+                if (map.HazardRatios[i].tileData != null &&
+                    map.HazardRatios[i].tileData.tilePrefab != null)
                 {
-                    return map.tileRatios[i].tileData.tilePrefab;
+                    return map.groundTile;
                 }
             }
         }
@@ -298,215 +311,8 @@ public class GridLoader : MonoBehaviour
         return null;
     }
 
-    public void GenerateDuoPerlinNoiseGrid()
-    {
-        if (Maps == null || Maps.Length == 0)
-            return;
 
-        MapData currentMap = MapRandomiser();
-
-        spawnedTiles.Clear();
-
-        // Clear previous tiles
-        foreach (Transform child in GridParent.transform)
-        {
-            Destroy(child.gameObject);
-        }
-
-        // Generate random offsets for this dungeon
-        float seedX = Random.Range(0f, 10000f);
-        float seedY = Random.Range(0f, 10000f);
-
-        for (int x = 0; x < currentMap.width; x++)
-        {
-            for (int y = 0; y < currentMap.height; y++)
-            {
-                // LAYER 1: Terrain noise
-                float terrainNoise = Mathf.PerlinNoise(
-                    (x + seedX) / currentMap.terrainScale,
-                    (y + seedY) / currentMap.terrainScale
-                );
-
-                bool isWall = terrainNoise <
-                              currentMap.wallThreshold;
-
-                TileType selectedTile;
-
-                if (isWall)
-                {
-                    selectedTile = currentMap.wallTile;
-                }
-                else
-                {
-                    // LAYER 2: Hazard noise
-                    float hazardNoise = Mathf.PerlinNoise(
-                        (x + seedX + 1000f) / currentMap.hazardScale,
-                        (y + seedY + 1000f) / currentMap.hazardScale
-                    );
-
-                    if (hazardNoise < currentMap.spikeThreshold)
-                    {
-                        selectedTile = currentMap.spikeTile;
-                    }
-                    else
-                    {
-                        selectedTile = currentMap.groundTile;
-                    }
-                }
-
-                if (selectedTile == null ||
-                    selectedTile.tilePrefab == null)
-                {
-                    Debug.LogWarning(
-                        $"Missing tile prefab at ({x}, {y})"
-                    );
-                    continue;
-                }
-
-                Vector2Int gridPosition = new Vector2Int(x, y);
-
-                Vector3 position = new Vector3(
-                    x,
-                    selectedTile.tilePrefab.transform.position.y,
-                    y
-                );
-
-                GameObject newTile = Instantiate(
-                    selectedTile.tilePrefab,
-                    position,
-                    Quaternion.identity,
-                    GridParent.transform
-                );
-
-                GridTile gridTile = newTile.GetComponent<GridTile>();
-
-                if (gridTile == null)
-                {
-                    Debug.LogWarning("Missing GridTile component!");
-                    Destroy(newTile);
-                    continue;
-                }
-
-                gridTile.gridPosition = gridPosition;
-
-                spawnedTiles[gridPosition] = gridTile;
-            }
-        }
-
-        // Spawn entities after grid generation
-        SpawnPlayersAndEnemies(currentMap);
-    }
-
-
-    public void GenerateRoomPerlinNoiseGrid()
-    {
-        if (Maps == null || Maps.Length == 0)
-            return;
-
-        MapData currentMap = MapRandomiser();
-
-        if (currentMap == null)
-            return;
-
-        spawnedTiles.Clear();
-
-        // Clear previous tiles
-        foreach (Transform child in GridParent.transform)
-        {
-            Destroy(child.gameObject);
-        }
-
-        // Clear previous room data
-        generatedRooms.Clear();
-
-        // Generate a new random seed
-        int seed = Random.Range(0, 100000);
-
-        float seedX = seed * 0.1234f;
-        float seedY = seed * 0.5678f;
-
-        // STEP 1: Generate room layouts
-        GenerateRooms(currentMap);
-
-        // STEP 2: Carve out room interiors
-        CarveRooms(currentMap);
-
-        // STEP 3: Connect rooms using corridors
-        GenerateCorridors(currentMap);
-
-        // STEP 4: Generate tiles based on the layout
-        for (int x = 0; x < currentMap.width; x++)
-        {
-            for (int y = 0; y < currentMap.height; y++)
-            {
-                TileType selectedTile;
-
-                // Outside rooms and corridors = wall
-                if (!walkableArea[x, y])
-                {
-                    selectedTile = currentMap.wallTile;
-                }
-                else
-                {
-                    // Apply Perlin noise to walkable areas
-                    float hazardNoise = Mathf.PerlinNoise(
-                        (x + seedX + 1000f) / currentMap.hazardScale,
-                        (y + seedY + 1000f) / currentMap.hazardScale
-                    );
-
-                    if (hazardNoise < currentMap.spikeThreshold)
-                    {
-                        selectedTile = currentMap.spikeTile;
-                    }
-                    else
-                    {
-                        selectedTile = currentMap.groundTile;
-                    }
-                }
-
-                if (selectedTile == null ||
-                    selectedTile.tilePrefab == null)
-                {
-                    Debug.LogWarning(
-                        $"Missing tile prefab at ({x}, {y})"
-                    );
-                    continue;
-                }
-
-                Vector2Int gridPosition = new Vector2Int(x, y);
-
-                Vector3 position = new Vector3(
-                    x,
-                    selectedTile.tilePrefab.transform.position.y,
-                    y
-                );
-
-                GameObject newTile = Instantiate(
-                    selectedTile.tilePrefab,
-                    position,
-                    Quaternion.identity,
-                    GridParent.transform
-                );
-
-                GridTile gridTile = newTile.GetComponent<GridTile>();
-
-                if (gridTile == null)
-                {
-                    Debug.LogWarning("Missing GridTile component!");
-                    Destroy(newTile);
-                    continue;
-                }
-
-                gridTile.gridPosition = gridPosition;
-
-                spawnedTiles[gridPosition] = gridTile;
-            }
-        }
-
-        // STEP 5: Spawn entities
-        SpawnPlayersAndEnemies(currentMap);
-    }
-
+    //for room and corridors generation
     private void GenerateRooms(MapData map)
     {
         generatedRooms.Clear();
@@ -643,34 +449,6 @@ public class GridLoader : MonoBehaviour
             }
         }
     }
-
-    //private void GenerateCorridors()
-    //{
-    //    for (int i = 0; i < generatedRooms.Count - 1; i++)
-    //    {
-    //        Vector2Int start = generatedRooms[i].GetCenter();
-    //        Vector2Int end = generatedRooms[i + 1].GetCenter();
-
-    //        // Horizontal corridor
-    //        int minX = Mathf.Min(start.x, end.x);
-    //        int maxX = Mathf.Max(start.x, end.x);
-
-    //        for (int x = minX; x <= maxX; x++)
-    //        {
-    //            walkableArea[x, start.y] = true;
-    //        }
-
-    //        // Vertical corridor
-    //        int minY = Mathf.Min(start.y, end.y);
-    //        int maxY = Mathf.Max(start.y, end.y);
-
-    //        for (int y = minY; y <= maxY; y++)
-    //        {
-    //            walkableArea[end.x, y] = true;
-    //        }
-    //    }
-    //}
-
 }
 
 //for room setting ups
