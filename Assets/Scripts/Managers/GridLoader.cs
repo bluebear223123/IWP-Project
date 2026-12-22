@@ -24,6 +24,10 @@ public class GridLoader : MonoBehaviour
     //for storing references to all the tiles
     Dictionary<Vector2Int, GridTile> spawnedTiles = new Dictionary<Vector2Int, GridTile>();
 
+    //room list for holding references to all the rooms
+    private List<Room> generatedRooms = new List<Room>();
+    private bool[,] walkableArea; //keeping track of the walkable areas in the dungeon
+
     private void Awake()
     {
         //create the instance
@@ -40,7 +44,7 @@ public class GridLoader : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        GenerateDuoPerlinNoiseGrid();
+        GenerateRoomPerlinNoiseGrid();
     }
 
     //function to call to generate the grid [can make it more complex ltr]
@@ -294,8 +298,6 @@ public class GridLoader : MonoBehaviour
         return null;
     }
 
-
-
     public void GenerateDuoPerlinNoiseGrid()
     {
         if (Maps == null || Maps.Length == 0)
@@ -395,4 +397,247 @@ public class GridLoader : MonoBehaviour
         SpawnPlayersAndEnemies(currentMap);
     }
 
+
+    public void GenerateRoomPerlinNoiseGrid()
+    {
+        if (Maps == null || Maps.Length == 0)
+            return;
+
+        MapData currentMap = MapRandomiser();
+
+        if (currentMap == null)
+            return;
+
+        spawnedTiles.Clear();
+
+        // Clear previous tiles
+        foreach (Transform child in GridParent.transform)
+        {
+            Destroy(child.gameObject);
+        }
+
+        // Clear previous room data
+        generatedRooms.Clear();
+
+        // Generate a new random seed
+        int seed = Random.Range(0, 100000);
+
+        float seedX = seed * 0.1234f;
+        float seedY = seed * 0.5678f;
+
+        // STEP 1: Generate room layouts
+        GenerateRooms(currentMap);
+
+        // STEP 2: Carve out room interiors
+        CarveRooms(currentMap);
+
+        // STEP 3: Connect rooms using corridors
+        GenerateCorridors();
+
+        // STEP 4: Generate tiles based on the layout
+        for (int x = 0; x < currentMap.width; x++)
+        {
+            for (int y = 0; y < currentMap.height; y++)
+            {
+                TileType selectedTile;
+
+                // Outside rooms and corridors = wall
+                if (!walkableArea[x, y])
+                {
+                    selectedTile = currentMap.wallTile;
+                }
+                else
+                {
+                    // Apply Perlin noise to walkable areas
+                    float hazardNoise = Mathf.PerlinNoise(
+                        (x + seedX + 1000f) / currentMap.hazardScale,
+                        (y + seedY + 1000f) / currentMap.hazardScale
+                    );
+
+                    if (hazardNoise < currentMap.spikeThreshold)
+                    {
+                        selectedTile = currentMap.spikeTile;
+                    }
+                    else
+                    {
+                        selectedTile = currentMap.groundTile;
+                    }
+                }
+
+                if (selectedTile == null ||
+                    selectedTile.tilePrefab == null)
+                {
+                    Debug.LogWarning(
+                        $"Missing tile prefab at ({x}, {y})"
+                    );
+                    continue;
+                }
+
+                Vector2Int gridPosition = new Vector2Int(x, y);
+
+                Vector3 position = new Vector3(
+                    x,
+                    selectedTile.tilePrefab.transform.position.y,
+                    y
+                );
+
+                GameObject newTile = Instantiate(
+                    selectedTile.tilePrefab,
+                    position,
+                    Quaternion.identity,
+                    GridParent.transform
+                );
+
+                GridTile gridTile = newTile.GetComponent<GridTile>();
+
+                if (gridTile == null)
+                {
+                    Debug.LogWarning("Missing GridTile component!");
+                    Destroy(newTile);
+                    continue;
+                }
+
+                gridTile.gridPosition = gridPosition;
+
+                spawnedTiles[gridPosition] = gridTile;
+            }
+        }
+
+        // STEP 5: Spawn entities
+        SpawnPlayersAndEnemies(currentMap);
+    }
+
+    private void GenerateRooms(MapData map)
+    {
+        generatedRooms.Clear();
+
+        int targetRoomCount = Random.Range(
+            map.minRooms,
+            map.maxRooms + 1
+        );
+
+        int attempts = 0;
+
+        while (generatedRooms.Count < targetRoomCount &&
+               attempts < map.maxRoomAttempts)
+        {
+            attempts++;
+
+            // Random room dimensions
+            int width = Random.Range(
+                map.minRoomWidth,
+                map.maxRoomWidth + 1
+            );
+
+            int height = Random.Range(
+                map.minRoomHeight,
+                map.maxRoomHeight + 1
+            );
+
+            // Random room position
+            int x = Random.Range(1, map.width - width);
+            int y = Random.Range(1, map.height - height);
+
+            RectInt newBounds = new RectInt(
+                x, y, width, height
+            );
+
+            // Check for overlap with existing rooms
+            bool overlaps = false;
+
+            foreach (Room room in generatedRooms)
+            {
+                RectInt expandedRoom = new RectInt(
+                    room.bounds.x - map.roomPadding,
+                    room.bounds.y - map.roomPadding,
+                    room.bounds.width + map.roomPadding * 2,
+                    room.bounds.height + map.roomPadding * 2
+                );
+
+                if (expandedRoom.Overlaps(newBounds))
+                {
+                    overlaps = true;
+                    break;
+                }
+            }
+
+            // Only add rooms that don't overlap
+            if (!overlaps)
+            {
+                generatedRooms.Add(
+                    new Room(newBounds)
+                );
+            }
+        }
+
+        Debug.Log(
+            $"Generated {generatedRooms.Count} rooms."
+        );
+    }
+
+    private void CarveRooms(MapData map)
+    {
+        walkableArea = new bool[map.width, map.height];
+
+        foreach (Room room in generatedRooms)
+        {
+            for (int x = room.bounds.xMin;
+                 x < room.bounds.xMax; x++)
+            {
+                for (int y = room.bounds.yMin;
+                     y < room.bounds.yMax; y++)
+                {
+                    walkableArea[x, y] = true;
+                }
+            }
+        }
+    }
+
+    private void GenerateCorridors()
+    {
+        for (int i = 0; i < generatedRooms.Count - 1; i++)
+        {
+            Vector2Int start = generatedRooms[i].GetCenter();
+            Vector2Int end = generatedRooms[i + 1].GetCenter();
+
+            // Horizontal corridor
+            int minX = Mathf.Min(start.x, end.x);
+            int maxX = Mathf.Max(start.x, end.x);
+
+            for (int x = minX; x <= maxX; x++)
+            {
+                walkableArea[x, start.y] = true;
+            }
+
+            // Vertical corridor
+            int minY = Mathf.Min(start.y, end.y);
+            int maxY = Mathf.Max(start.y, end.y);
+
+            for (int y = minY; y <= maxY; y++)
+            {
+                walkableArea[end.x, y] = true;
+            }
+        }
+    }
+
+}
+
+//for room setting ups
+[System.Serializable]
+public class Room
+{
+    public RectInt bounds;
+
+    public Room(RectInt roomBounds)
+    {
+        bounds = roomBounds;
+    }
+
+    public Vector2Int GetCenter()
+    {
+        return new Vector2Int(
+            bounds.x + bounds.width / 2,
+            bounds.y + bounds.height / 2
+        );
+    }
 }

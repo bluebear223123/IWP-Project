@@ -32,6 +32,27 @@ public class MapData : ScriptableObject
     [Header("Tile Ratios")]
     public List<TileRatio> tileRatios = new List<TileRatio>();
 
+
+    //room testing
+
+    [Header("Room Generation")]
+
+    public int minRooms = 4;
+    public int maxRooms = 8;
+
+    public int minRoomWidth = 3;
+    public int maxRoomWidth = 7;
+
+    public int minRoomHeight = 3;
+    public int maxRoomHeight = 7;
+
+    // Minimum spacing between rooms
+    public int roomPadding = 1;
+
+    // Number of attempts to place a room
+    public int maxRoomAttempts = 100;
+
+
     //old logics [might not use?]
     [Header("Player Spawn Points")]
     public List<Vector2Int> playerSpawnPoints = new List<Vector2Int>();
