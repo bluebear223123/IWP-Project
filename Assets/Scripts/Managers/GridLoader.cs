@@ -40,7 +40,7 @@ public class GridLoader : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        GenerateGrid();
+        GeneratePerlinNoiseGrid();
     }
 
     //function to call to generate the grid [can make it more complex ltr]
@@ -201,4 +201,97 @@ public class GridLoader : MonoBehaviour
 
         return null;
     }
+
+
+    public void GeneratePerlinNoiseGrid()
+    {
+        if (Maps == null || Maps.Length == 0)
+            return;
+
+        MapData currentMap = MapRandomiser();
+
+        // Clear previous tiles
+        spawnedTiles.Clear();
+
+        foreach (Transform child in GridParent.transform)
+        {
+            Destroy(child.gameObject);
+        }
+
+        // Generate a new random seed
+        int seed = Random.Range(0, 100000);
+
+        // Random offsets give us a different noise pattern
+        float seedX = seed * 0.1234f;
+        float seedY = seed * 0.5678f;
+
+        for (int x = 0; x < currentMap.width; x++)
+        {
+            for (int y = 0; y < currentMap.height; y++)
+            {
+                float noise = Mathf.PerlinNoise((x + seedX) / currentMap.noiseScale,(y + seedY) / currentMap.noiseScale);
+
+                GameObject selectedPrefab = GetTilePrefab(currentMap, noise);
+
+                Vector2Int gridPosition = new Vector2Int(x, y);
+
+                Vector3 position = new Vector3(x, selectedPrefab.transform.position.y, y);
+
+                GameObject newTile = Instantiate(selectedPrefab, position, Quaternion.identity, GridParent.transform);
+
+                GridTile gridTile = newTile.GetComponent<GridTile>();
+
+                if (gridTile == null)
+                {
+                    Debug.LogWarning("Tile prefab is missing GridTile!");
+                    Destroy(newTile);
+                    continue;
+                }
+
+                gridTile.gridPosition = gridPosition;
+
+                spawnedTiles[gridPosition] = gridTile;
+            }
+        }
+
+        // Spawn entities after grid generation
+        SpawnPlayersAndEnemies(currentMap);
+    }
+
+
+    private GameObject GetTilePrefab(MapData map, float noise)
+    {
+        float currentRatio = 0f;
+
+        foreach (TileRatio tileRatio in map.tileRatios)
+        {
+            if (tileRatio.tileData == null || tileRatio.tileData.tilePrefab == null)
+            {
+                continue;
+            }
+
+            currentRatio += tileRatio.ratio;
+
+            if (noise < currentRatio)
+            {
+                return tileRatio.tileData.tilePrefab;
+            }
+        }
+
+        // Fallback to the last valid tile
+        if (map.tileRatios.Count > 0)
+        {
+            for (int i = map.tileRatios.Count - 1; i >= 0; i--)
+            {
+                if (map.tileRatios[i].tileData != null &&
+                    map.tileRatios[i].tileData.tilePrefab != null)
+                {
+                    return map.tileRatios[i].tileData.tilePrefab;
+                }
+            }
+        }
+
+        return null;
+    }
+
 }
