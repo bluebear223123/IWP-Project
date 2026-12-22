@@ -40,7 +40,7 @@ public class GridLoader : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        GeneratePerlinNoiseGrid();
+        GenerateDuoPerlinNoiseGrid();
     }
 
     //function to call to generate the grid [can make it more complex ltr]
@@ -292,6 +292,107 @@ public class GridLoader : MonoBehaviour
         }
 
         return null;
+    }
+
+
+
+    public void GenerateDuoPerlinNoiseGrid()
+    {
+        if (Maps == null || Maps.Length == 0)
+            return;
+
+        MapData currentMap = MapRandomiser();
+
+        spawnedTiles.Clear();
+
+        // Clear previous tiles
+        foreach (Transform child in GridParent.transform)
+        {
+            Destroy(child.gameObject);
+        }
+
+        // Generate random offsets for this dungeon
+        float seedX = Random.Range(0f, 10000f);
+        float seedY = Random.Range(0f, 10000f);
+
+        for (int x = 0; x < currentMap.width; x++)
+        {
+            for (int y = 0; y < currentMap.height; y++)
+            {
+                // LAYER 1: Terrain noise
+                float terrainNoise = Mathf.PerlinNoise(
+                    (x + seedX) / currentMap.terrainScale,
+                    (y + seedY) / currentMap.terrainScale
+                );
+
+                bool isWall = terrainNoise <
+                              currentMap.wallThreshold;
+
+                TileType selectedTile;
+
+                if (isWall)
+                {
+                    selectedTile = currentMap.wallTile;
+                }
+                else
+                {
+                    // LAYER 2: Hazard noise
+                    float hazardNoise = Mathf.PerlinNoise(
+                        (x + seedX + 1000f) / currentMap.hazardScale,
+                        (y + seedY + 1000f) / currentMap.hazardScale
+                    );
+
+                    if (hazardNoise < currentMap.spikeThreshold)
+                    {
+                        selectedTile = currentMap.spikeTile;
+                    }
+                    else
+                    {
+                        selectedTile = currentMap.groundTile;
+                    }
+                }
+
+                if (selectedTile == null ||
+                    selectedTile.tilePrefab == null)
+                {
+                    Debug.LogWarning(
+                        $"Missing tile prefab at ({x}, {y})"
+                    );
+                    continue;
+                }
+
+                Vector2Int gridPosition = new Vector2Int(x, y);
+
+                Vector3 position = new Vector3(
+                    x,
+                    selectedTile.tilePrefab.transform.position.y,
+                    y
+                );
+
+                GameObject newTile = Instantiate(
+                    selectedTile.tilePrefab,
+                    position,
+                    Quaternion.identity,
+                    GridParent.transform
+                );
+
+                GridTile gridTile = newTile.GetComponent<GridTile>();
+
+                if (gridTile == null)
+                {
+                    Debug.LogWarning("Missing GridTile component!");
+                    Destroy(newTile);
+                    continue;
+                }
+
+                gridTile.gridPosition = gridPosition;
+
+                spawnedTiles[gridPosition] = gridTile;
+            }
+        }
+
+        // Spawn entities after grid generation
+        SpawnPlayersAndEnemies(currentMap);
     }
 
 }
