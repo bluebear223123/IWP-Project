@@ -52,6 +52,9 @@ public class MapData : ScriptableObject
     // Number of attempts to place a room
     public int maxRoomAttempts = 100;
 
+    [Header("Corridor Generation")]
+    public int minCorridorWidth = 1;
+    public int maxCorridorWidth = 3;
 
     //old logics [might not use?]
     [Header("Player Spawn Points")]

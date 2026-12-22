@@ -432,7 +432,7 @@ public class GridLoader : MonoBehaviour
         CarveRooms(currentMap);
 
         // STEP 3: Connect rooms using corridors
-        GenerateCorridors();
+        GenerateCorridors(currentMap);
 
         // STEP 4: Generate tiles based on the layout
         for (int x = 0; x < currentMap.width; x++)
@@ -593,12 +593,18 @@ public class GridLoader : MonoBehaviour
         }
     }
 
-    private void GenerateCorridors()
+    private void GenerateCorridors(MapData map)
     {
         for (int i = 0; i < generatedRooms.Count - 1; i++)
         {
             Vector2Int start = generatedRooms[i].GetCenter();
             Vector2Int end = generatedRooms[i + 1].GetCenter();
+
+            // Randomise corridor thickness
+            int corridorWidth = Random.Range(
+                map.minCorridorWidth,
+                map.maxCorridorWidth + 1
+            );
 
             // Horizontal corridor
             int minX = Mathf.Min(start.x, end.x);
@@ -606,7 +612,16 @@ public class GridLoader : MonoBehaviour
 
             for (int x = minX; x <= maxX; x++)
             {
-                walkableArea[x, start.y] = true;
+                for (int w = 0; w < corridorWidth; w++)
+                {
+                    int y = start.y + w;
+
+                    if (x >= 0 && x < map.width &&
+                        y >= 0 && y < map.height)
+                    {
+                        walkableArea[x, y] = true;
+                    }
+                }
             }
 
             // Vertical corridor
@@ -615,10 +630,46 @@ public class GridLoader : MonoBehaviour
 
             for (int y = minY; y <= maxY; y++)
             {
-                walkableArea[end.x, y] = true;
+                for (int w = 0; w < corridorWidth; w++)
+                {
+                    int x = end.x + w;
+
+                    if (x >= 0 && x < map.width &&
+                        y >= 0 && y < map.height)
+                    {
+                        walkableArea[x, y] = true;
+                    }
+                }
             }
         }
     }
+
+    //private void GenerateCorridors()
+    //{
+    //    for (int i = 0; i < generatedRooms.Count - 1; i++)
+    //    {
+    //        Vector2Int start = generatedRooms[i].GetCenter();
+    //        Vector2Int end = generatedRooms[i + 1].GetCenter();
+
+    //        // Horizontal corridor
+    //        int minX = Mathf.Min(start.x, end.x);
+    //        int maxX = Mathf.Max(start.x, end.x);
+
+    //        for (int x = minX; x <= maxX; x++)
+    //        {
+    //            walkableArea[x, start.y] = true;
+    //        }
+
+    //        // Vertical corridor
+    //        int minY = Mathf.Min(start.y, end.y);
+    //        int maxY = Mathf.Max(start.y, end.y);
+
+    //        for (int y = minY; y <= maxY; y++)
+    //        {
+    //            walkableArea[end.x, y] = true;
+    //        }
+    //    }
+    //}
 
 }
 
