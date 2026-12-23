@@ -2,6 +2,7 @@ using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using UnityEditor;
 
 public class GameManager : MonoBehaviour
 {
@@ -19,6 +20,8 @@ public class GameManager : MonoBehaviour
 
     public int turnCounter = 0;
 
+    //for deregistering entities when they die and still in turn
+    private Coroutine TurnTaking;
     
     void Awake()
     {
@@ -59,6 +62,9 @@ public class GameManager : MonoBehaviour
         if (CurrentTurn == entity)
         {
             CurrentTurn = null;
+
+            if (TurnTaking != null)
+                StopCoroutine(TurnTaking);
         }
 
         //force update turn order
@@ -129,7 +135,8 @@ public class GameManager : MonoBehaviour
                 actingEntity.ToggleIndicator(true);
 
                 //take the turn
-                yield return StartCoroutine(actingEntity.TakeTurn());
+                TurnTaking = StartCoroutine(actingEntity.TakeTurn());
+                yield return TurnTaking;
 
                 // Mark turn as completed
                 if (TurnOrder.Contains(actingEntity))
@@ -142,6 +149,7 @@ public class GameManager : MonoBehaviour
 
                 //reset the current turn for the next cycle
                 CurrentTurn = null;
+                TurnTaking = null;
             }
             else
             { //is null so there is no one else who has not acted
@@ -160,6 +168,7 @@ public class GameManager : MonoBehaviour
         //battle is over so reset
         CurrentTurn = null;
         isBattling = false;
+        TurnTaking = null;
     }
 
     //for getting the upcoming turn order for the UI
