@@ -19,6 +19,7 @@ public class TileType : ScriptableObject
     [Header("Other stats")]
     public int damageAmount = 0;
     public int tilehealth = 0;
+    public TileType DestroyedTile;
 
     //helper function for getting the traits the tile has
     public bool HasTrait(TileTraits trait)

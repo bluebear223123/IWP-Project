@@ -47,6 +47,11 @@ public class GridTile : MonoBehaviour
         {
             DamagingTileEffect(entity);
         }
+
+        if (Traits.HasFlag(TileTraits.InstantKillsEntity))
+        {
+            entity.TakeDamage(entity.GetMaxHealth()); //insta kills so do max health dmg
+        }
     }
 
     private void DamagingTileEffect(Entity entity)
