@@ -449,6 +449,50 @@ public class GridLoader : MonoBehaviour
             }
         }
     }
+
+    //helper function for switching tiles
+    public void SwitchTiles(GridTile tile)
+    {
+        GridTile targettile;
+
+        //try to get the value of the grid tile here
+        if (spawnedTiles.TryGetValue(tile.gridPosition, out targettile))
+        {
+            //destroy the tile
+            Destroy(targettile);
+
+            //spawn the tile
+            TileType spawnedtile = tile.Destroyedtile;
+
+            Vector2Int gridPosition = tile.gridPosition;
+
+            Vector3 position = new Vector3(
+                gridPosition.x,
+                spawnedtile.tilePrefab.transform.position.y,
+                gridPosition.y
+            );
+
+            GameObject newTile = Instantiate(
+                spawnedtile.tilePrefab,
+                position,
+                Quaternion.identity,
+                GridParent.transform
+            );
+
+            GridTile gridTile = newTile.GetComponent<GridTile>();
+
+            if (gridTile == null)
+            {
+                Debug.LogWarning("Missing GridTile component!");
+                Destroy(newTile);
+                return;
+            }
+
+            gridTile.gridPosition = gridPosition;
+
+            spawnedTiles[gridPosition] = gridTile;
+        }
+    }
 }
 
 //for room setting ups

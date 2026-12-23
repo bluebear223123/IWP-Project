@@ -18,3 +18,4 @@ MonoBehaviour:
   actionCost: 0
   damageAmount: 0
   tilehealth: 5
+  DestroyedTile: {fileID: 11400000, guid: 3b1090e61c06c0342b6776784c13f3e0, type: 2}

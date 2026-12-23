@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices.WindowsRuntime;
 using UnityEngine;
 
 public class GridTile : MonoBehaviour
@@ -17,12 +18,19 @@ public class GridTile : MonoBehaviour
     public int ActionCost => tileData.actionCost;
     public int DamageAmt => tileData.damageAmount;
     public int TileHealth => tileData.tilehealth;
+    public TileType Destroyedtile => tileData.DestroyedTile;
+
+    //for taking damage later
+    private int CurrTileHealth;
 
     void Awake()
     {
         //save the original color of the tile [in case we want to revert it later]
         tileRenderer = GetComponent<Renderer>();
         originalColor = tileRenderer.material.color;
+
+        //set up the tile health
+        CurrTileHealth = TileHealth;
     }
 
     //for setting the highlight color of the tile when it is selected
@@ -53,6 +61,31 @@ public class GridTile : MonoBehaviour
             entity.TakeDamage(entity.GetMaxHealth()); //insta kills so do max health dmg
         }
     }
+
+
+    //function to check if tile has died
+    public void TileDestroyed(Entity entity)
+    {
+        //check if entity is null
+        if (entity == null) return;
+
+        //check for trait if it is breakable first
+        if (Traits.HasFlag(TileTraits.Breakable))
+        {
+            //check if tilehealth is valid first
+            if (TileHealth <= 0) return;
+
+            //lesser or equals to 0 then die
+            if (CurrTileHealth <= 0)
+            {
+                //check if it is null then return
+                if (Destroyedtile == null) return;
+
+                GridLoader.Instance.SwitchTiles(this);
+            }
+        }
+    }
+
 
     private void DamagingTileEffect(Entity entity)
     {
