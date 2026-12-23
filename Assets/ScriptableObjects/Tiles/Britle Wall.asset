@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Britle Wall
   m_EditorClassIdentifier: Assembly-CSharp::TileType
   tileName: Britle Wall
-  tilePrefab: {fileID: 0}
+  tilePrefab: {fileID: 1584887705470336092, guid: eca6db023646de34ea569026b24a6540, type: 3}
   traits: 34
   actionCost: 0
   damageAmount: 0

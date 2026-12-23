@@ -12,16 +12,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f5c290343fd225a4f84ed51b2e49b010, type: 3}
   m_Name: TestMap1
   m_EditorClassIdentifier: Assembly-CSharp::MapData
-  width: 70
-  height: 70
+  width: 15
+  height: 15
   wallTile: {fileID: 11400000, guid: 9d7609d079942e24c94ea6eccb4a9e6f, type: 2}
   groundTile: {fileID: 11400000, guid: 3b1090e61c06c0342b6776784c13f3e0, type: 2}
   hazardScale: 3
   HazardRatios:
   - tileData: {fileID: 11400000, guid: a61a9c898cf1a284a987f347b8abbf26, type: 2}
     ratio: 0.2
-  minRooms: 8
-  maxRooms: 12
+  minRooms: 4
+  maxRooms: 8
   minRoomWidth: 3
   maxRoomWidth: 7
   minRoomHeight: 3
@@ -29,14 +29,14 @@ MonoBehaviour:
   roomPadding: 1
   maxRoomAttempts: 100
   minCorridorWidth: 1
-  maxCorridorWidth: 3
+  maxCorridorWidth: 2
   playerSpawnPoints:
-  - {x: 13, y: 11}
-  - {x: 14, y: 1}
-  - {x: 14, y: 13}
-  - {x: 14, y: 11}
+  - {x: 10, y: 11}
+  - {x: 9, y: 1}
+  - {x: 9, y: 13}
+  - {x: 9, y: 11}
   enemySpawnPoints:
-  - {x: 0, y: 0}
-  - {x: 0, y: 1}
-  - {x: 0, y: 2}
-  - {x: 0, y: 3}
+  - {x: 1, y: 0}
+  - {x: 1, y: 1}
+  - {x: 1, y: 2}
+  - {x: 1, y: 3}
