@@ -71,14 +71,22 @@ public class CharacterController : Entity
 
         UIManager.Instance.UpdateCharacterMana(this);
 
-        // Wait until the player presses End Turn
-        while (!TurnEnd)
+        // Wait until player ends turn or dies
+        while (!TurnEnd && !isDead)
         {
             yield return null;
         }
 
         // Disable player controls
         CanPerformAction = false;
+
+        // Clear player UI reference if still assigned
+        if (UIManager.Instance.playerController == this)
+        {
+            UIManager.Instance.playerController = null;
+        }
+
+        yield break;
     }
 
     void Update()
@@ -684,7 +692,9 @@ public class CharacterController : Entity
     }
 
     public override void Die()
-    {   //as of now it is like this [to be edited in the future ]
+    {
+        TurnEnd = true;
+
         //deregister the object before destroying it
         GameManager.Instance.DeRegisterEntity(this);
 

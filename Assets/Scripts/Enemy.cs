@@ -41,6 +41,7 @@ public class Enemy : Entity
         if (isTakingTurn || currentTile == null)
             yield break;
 
+
         isTakingTurn = true;
 
         ActionPoints = MaxActionPoints; //reset actions points at turn start

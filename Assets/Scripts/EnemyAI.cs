@@ -29,7 +29,7 @@ public class EnemyAI : MonoBehaviour
     {
         if (currentState == null)
             yield break;
-
+        
         // Check whether the current state should change.
         AIStateData nextState = GetNextState();
 
@@ -38,11 +38,12 @@ public class EnemyAI : MonoBehaviour
             ChangeState(nextState);
         }
 
+        if (enemy.GetIsDead()) yield break;
+
         // Execute the current state's behaviour.
         if (currentState != null)
             yield return currentState.TakeTurn(this);
     }
-
     public void ChangeState(AIStateData newState)
     {
         Debug.Log(newState.ToString());
