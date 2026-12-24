@@ -64,11 +64,8 @@ public class GridTile : MonoBehaviour
 
 
     //function to check if tile has died
-    public void TileDestroyed(Entity entity)
+    public void TileDestroyed()
     {
-        //check if entity is null
-        if (entity == null) return;
-
         //check for trait if it is breakable first
         if (Traits.HasFlag(TileTraits.Breakable))
         {
@@ -86,6 +83,16 @@ public class GridTile : MonoBehaviour
         }
     }
 
+    //public function to deal damage to tile
+    public void TileTakeDamage(int Damage)
+    {
+        if (Traits.HasFlag(TileTraits.Breakable))
+        {
+            CurrTileHealth -= Damage;
+
+            TileDestroyed();
+        }
+    }
 
     private void DamagingTileEffect(Entity entity)
     {

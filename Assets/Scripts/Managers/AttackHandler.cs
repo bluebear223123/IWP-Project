@@ -106,6 +106,9 @@ public class AttackHandler
     {
         foreach (GridTile tile in affectedTiles)
         {
+            //deal damage to the tile [would only damage if breakable]
+            tile.TileTakeDamage(attack.BaseDamage);
+
             Collider[] hits = Physics.OverlapBox(
                 tile.transform.position + Vector3.up,
                 new Vector3(0.4f, 1f, 0.4f));
