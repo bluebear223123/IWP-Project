@@ -16,8 +16,6 @@ public class GameManager : MonoBehaviour
     private int RoundCounter;
     private bool isBattling = false;
 
-    public CharacterController[] activeCharacters;
-
     public int turnCounter = 0;
     
     void Awake()
@@ -63,6 +61,9 @@ public class GameManager : MonoBehaviour
 
         //force update turn order
         UIManager.Instance.UpdateTurnOrder(GetUpcomingTurnOrder());
+
+        //check if the game has ended
+        CheckGameOver();
     }
 
     
@@ -185,5 +186,39 @@ public class GameManager : MonoBehaviour
         }
 
         return upcoming;
+    }
+
+    private void CheckGameOver()
+    {
+        int playercount = 0;
+        int enemycount = 0;
+
+        //check for how many surviving on each side
+        foreach (Entity entity in TurnOrder)
+        {
+            //check if the entity is null or not
+            if (entity == null) continue;
+            
+            if (entity is CharacterController)
+            {
+                playercount++;
+            }
+
+            if (entity is Enemy)
+            {
+                enemycount++;
+            }
+        }
+
+        //see which side won
+        if (playercount == 0)
+        {
+            //player has won (trigger game over here)
+        }
+
+        if (enemycount == 0) 
+        { 
+            //enemy has won (trigger game over here and restart)
+        }
     }
 }
