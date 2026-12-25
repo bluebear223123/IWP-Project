@@ -453,47 +453,59 @@ public class GridLoader : MonoBehaviour
     //helper function for switching tiles
     public void SwitchTiles(GridTile tile)
     {
-        GridTile targettile;
+        if (tile == null) return;
 
-        //try to get the value of the grid tile here
-        if (spawnedTiles.TryGetValue(tile.gridPosition, out targettile))
+        // Get the grid position
+        Vector2Int gridPosition = tile.gridPosition;
+
+        // Check if the tile exists in the dictionary
+        if (!spawnedTiles.TryGetValue(gridPosition, out GridTile targettile))
+            return;
+
+        // Get the replacement tile data
+        TileType spawnedtile = tile.Destroyedtile;
+
+        // Validate the replacement tile
+        if (spawnedtile == null || spawnedtile.tilePrefab == null)
         {
-            //destroy the tile
-            Destroy(targettile);
-
-            //spawn the tile
-            TileType spawnedtile = tile.Destroyedtile;
-
-            Vector2Int gridPosition = tile.gridPosition;
-
-            Vector3 position = new Vector3(
-                gridPosition.x,
-                spawnedtile.tilePrefab.transform.position.y,
-                gridPosition.y
-            );
-
-            GameObject newTile = Instantiate(
-                spawnedtile.tilePrefab,
-                position,
-                Quaternion.identity,
-                GridParent.transform
-            );
-
-            GridTile gridTile = newTile.GetComponent<GridTile>();
-
-            if (gridTile == null)
-            {
-                Debug.LogWarning("Missing GridTile component!");
-                Destroy(newTile);
-                return;
-            }
-
-            gridTile.gridPosition = gridPosition;
-
-            spawnedTiles[gridPosition] = gridTile;
+            Debug.LogWarning("Replacement tile or prefab is missing!");
+            return;
         }
+
+        // Store the original position
+        Vector3 position = targettile.transform.position;
+        Vector3 Finalpos = new Vector3(position.x, spawnedtile.tilePrefab.transform.position.y, position.z);
+
+        // Destroy the original tile
+        Destroy(targettile.gameObject);
+
+        // Instantiate the replacement tile
+        GameObject newTile = Instantiate(
+            spawnedtile.tilePrefab,
+            Finalpos,
+            Quaternion.identity,
+            GridParent.transform
+        );
+
+        // Get the GridTile component
+        GridTile gridTile = newTile.GetComponent<GridTile>();
+
+        if (gridTile == null)
+        {
+            Debug.LogWarning("Missing GridTile component!");
+            Destroy(newTile);
+            spawnedTiles.Remove(gridPosition);
+            return;
+        }
+
+        // Assign the grid position
+        gridTile.gridPosition = gridPosition;
+
+        // Update the dictionary
+        spawnedTiles[gridPosition] = gridTile;
     }
 }
+
 
 //for room setting ups
 [System.Serializable]

@@ -75,6 +75,7 @@ public class GridTile : MonoBehaviour
             //lesser or equals to 0 then die
             if (CurrTileHealth <= 0)
             {
+                Debug.Log("Tile died");
                 //check if it is null then return
                 if (Destroyedtile == null) return;
 
@@ -89,7 +90,7 @@ public class GridTile : MonoBehaviour
         if (Traits.HasFlag(TileTraits.Breakable))
         {
             CurrTileHealth -= Damage;
-
+            Debug.Log("tile taking damage, " + Damage + ", Health: " + CurrTileHealth);
             TileDestroyed();
         }
     }
