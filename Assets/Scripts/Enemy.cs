@@ -50,6 +50,9 @@ public class Enemy : Entity
         int ManaRegen = RegenStat(MaxMana, Mana, ManaRegenAmt);
         Mana += ManaRegen;
 
+        //reduce attack cd
+        ReduceAttackCooldowns();
+
         yield return StartCoroutine(enemyAI.TakeTurn());
 
         isTakingTurn = false;
@@ -276,9 +279,9 @@ public class Enemy : Entity
             // Check whether we can already attack the target
             bool canAttack = false;
 
-            foreach (AttackData attack in Attacks)
+            foreach (AttackRuntimeData attack in Attacks)
             {
-                if (attack != null && CanUseAttack(attack, target))
+                if (attack != null && CanUseAttack(attack.attack, target))
                 {
                     canAttack = true;
                     break;
@@ -312,9 +315,9 @@ public class Enemy : Entity
                     yield break;
 
                 // Check whether we can attack now
-                foreach (AttackData attack in Attacks)
+                foreach (AttackRuntimeData attack in Attacks)
                 {
-                    if (attack != null && CanUseAttack(attack, target))
+                    if (attack != null && CanUseAttack(attack.attack, target))
                         yield break;
                 }
 
@@ -328,12 +331,13 @@ public class Enemy : Entity
     public AttackData GetBestAttack(Entity target)
     {
         List<AttackData> suitableAttacks = new List<AttackData>();
+        List<AttackData> AllAttacks = new List<AttackData>();
 
-        foreach (AttackData attack in Attacks)
+        foreach (AttackRuntimeData attack in Attacks)
         {
-            if (CanUseAttack(attack, target) && !WillHitAlly(attack, target))
+            if (CanUseAttack(attack.attack, target) && !WillHitAlly(attack.attack, target))
             {
-                suitableAttacks.Add(attack);
+                suitableAttacks.Add(attack.attack);
             }
         }
 
@@ -342,8 +346,14 @@ public class Enemy : Entity
             return ChooseBestAttack(suitableAttacks, target);
         }
 
+        //fill the list with all attacks
+        foreach (AttackRuntimeData attack in Attacks)
+        {
+            AllAttacks.Add(attack.attack);
+        }
+
         // No suitable attack was found so get best attack out of all the attacks based of score
-        return ChooseBestAttack(Attacks, target);
+        return ChooseBestAttack(AllAttacks, target);
     }
 
     public IEnumerator MoveToTile(GridTile targetTile)
@@ -377,21 +387,25 @@ public class Enemy : Entity
     //for determining if the enemy can attack the player if they are in range
     public bool CanAttackPlayer()
     {
-        foreach (AttackData attack in Attacks)
+        foreach (AttackRuntimeData attack in Attacks)
         {
             if (attack == null)
                 continue;
 
             // Check if the enemy has enough Action points
-            if (ActionPoints < attack.ActionPointCost)
+            if (ActionPoints < attack.attack.ActionPointCost)
                 continue;
 
             // Check if the enemy has enoguht Mana
-            if (Mana < attack.ManaCost)
+            if (Mana < attack.attack.ManaCost)
+                continue;
+
+            // Check if the attack is not on cd
+            if (!CanUseAttack(attack))
                 continue;
 
             // Get all tiles this attack can target
-            List<GridTile> validTiles = AttackHandler.GetValidAttackTiles(this, attack);
+            List<GridTile> validTiles = AttackHandler.GetValidAttackTiles(this, attack.attack);
 
             // Check whether a player occupies any of those tiles
             foreach (CharacterController player in EnemyAIManager.Instance.GetPlayerList())
@@ -501,21 +515,25 @@ public class Enemy : Entity
 
     public Entity GetTargetInRange()
     {
-        foreach (AttackData attack in Attacks)
+        foreach (AttackRuntimeData attack in Attacks)
         {
             if (attack == null)
                 continue;
 
             // Check if the enemy has enough Action points
-            if (ActionPoints < attack.ActionPointCost)
+            if (ActionPoints < attack.attack.ActionPointCost)
                 continue;
 
             // Check if the enemy has enoguht Mana
-            if (Mana < attack.ManaCost)
+            if (Mana < attack.attack.ManaCost)
+                continue;
+
+            // Check if the attack is off cooldown
+            if (!CanUseAttack(attack))
                 continue;
 
             // Get all tiles this attack can target
-            List<GridTile> validTiles = AttackHandler.GetValidAttackTiles(this, attack);
+            List<GridTile> validTiles = AttackHandler.GetValidAttackTiles(this, attack.attack);
 
             // Check whether a player occupies any of those tiles
             foreach (CharacterController player in EnemyAIManager.Instance.GetPlayerList())

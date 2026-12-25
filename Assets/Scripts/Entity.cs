@@ -38,7 +38,7 @@ public abstract class Entity : MonoBehaviour
     //for attacks
     protected AttackHandler AttackHandler; //for accessing the manager class
 
-    protected List<AttackData> Attacks; //storing the attacks from the defualt
+    protected List<AttackRuntimeData> Attacks; //storing the attacks from the defualt
 
     //for their position on their grid
     protected GridTile currentTile;
@@ -77,7 +77,12 @@ public abstract class Entity : MonoBehaviour
 
         ManaRegenAmt = stats.ManaRegenAmt;
 
-        Attacks = stats.Attacks;
+        Attacks = new List<AttackRuntimeData>();
+
+        foreach (AttackData attack in stats.Attacks)
+        {
+            Attacks.Add(new AttackRuntimeData(attack));
+        }
 
         defualt = Body.GetComponent<Renderer>().material.color;
 
@@ -143,7 +148,37 @@ public abstract class Entity : MonoBehaviour
     {
         Body.GetComponent<Renderer>().material.color = color;
     }
-    
+
+    //for turn end reduction of cds
+    protected void ReduceAttackCooldowns()
+    {
+        foreach (AttackRuntimeData attack in Attacks)
+        {
+            attack.ReduceCooldown();
+        }
+    }
+
+    //for getting if the attack can be used
+    public bool CanUseAttack(AttackRuntimeData attack)
+    {
+        return attack != null && !attack.IsOnCooldown();
+    }
+
+    //for starting the attack cooldown
+    protected void StartAttackCooldown(AttackData attack)
+    {
+        if (attack == null) return;
+
+        foreach (AttackRuntimeData attackData in Attacks)
+        {
+            if (attackData.attack == attack)
+            {
+                attackData.StartCooldown();
+                break;
+            }
+        }
+    }
+
     //getters
     public bool GetHasActed() { return hasActed; }
     public int GetSpeed() { return Speed; }
@@ -155,7 +190,7 @@ public abstract class Entity : MonoBehaviour
     public string GetName() { return Name; }
     public Sprite GetIcon() { return Icon; }
     public bool GetIsEnemy() { return IsEnemy; }
-    public List<AttackData> GetAttacks() { return Attacks; }
+    public List<AttackRuntimeData> GetAttacks() { return Attacks; }
     public GridTile GetCurrentTile() { return currentTile; }
     protected EntityStats GetStats() { return stats; }
 
@@ -163,3 +198,33 @@ public abstract class Entity : MonoBehaviour
     public void SetHasActed(bool set) { hasActed = set; }
     public void SetCurrentTile(GridTile tile) { currentTile = tile; }
 }
+
+[System.Serializable]
+public class AttackRuntimeData
+{
+    public AttackData attack;
+    public int currentCooldown;
+
+    public AttackRuntimeData(AttackData attackData)
+    {
+        attack = attackData;
+        currentCooldown = 0;
+    }
+
+    public bool IsOnCooldown()
+    {
+        return currentCooldown > 0;
+    }
+
+    public void StartCooldown()
+    {
+        currentCooldown = attack.CoolDown;
+    }
+
+    public void ReduceCooldown()
+    {
+        if (currentCooldown > 0)
+            currentCooldown--;
+    }
+}
+

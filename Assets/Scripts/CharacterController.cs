@@ -71,6 +71,9 @@ public class CharacterController : Entity
 
         UIManager.Instance.UpdateCharacterMana(this);
 
+        //reduce attack cd
+        ReduceAttackCooldowns();
+
         // Wait until player ends turn or dies
         while (!TurnEnd && !isDead)
         {
@@ -510,8 +513,20 @@ public class CharacterController : Entity
 
         attacking = true;
 
-        //change this to for selection
-        UIManager.Instance.ToggleAttackSelection(Attacks);
+        //select the attacks that are avaliable [off cooldown]
+        List<AttackData> AvalibleAttacks = new List<AttackData>();
+
+        foreach (AttackRuntimeData attack in Attacks)
+        {
+            //check if this attack is on cd or not
+            if (CanUseAttack(attack))
+            {
+                AvalibleAttacks.Add(attack.attack);
+            }
+        }
+        
+        //put in the new data into the selection
+        UIManager.Instance.ToggleAttackSelection(AvalibleAttacks);
     }
 
     public void SelectAttack(AttackData attack)
@@ -583,6 +598,10 @@ public class CharacterController : Entity
             this,
             selectedAttack,
             affectedAttackTiles);
+
+
+        // Start the cd of the attack
+        StartAttackCooldown(selectedAttack);
 
         // Reset highlighting
         ResetAttackPreview();
