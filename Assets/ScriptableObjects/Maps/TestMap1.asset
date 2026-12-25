@@ -20,6 +20,8 @@ MonoBehaviour:
   HazardRatios:
   - tileData: {fileID: 11400000, guid: a61a9c898cf1a284a987f347b8abbf26, type: 2}
     ratio: 0.2
+  - tileData: {fileID: 11400000, guid: 6ca9688ac1a589a48b22773b4fb32c82, type: 2}
+    ratio: 0.2
   minRooms: 4
   maxRooms: 8
   minRoomWidth: 3

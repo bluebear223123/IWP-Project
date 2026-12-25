@@ -18,7 +18,7 @@ MonoBehaviour:
   Description: Heals a allies in the targetted area for 5 health
   DamageType: 2
   BaseDamage: -5
-  CoolDown: 0
+  CoolDown: 3
   ActionPointCost: 1
   ManaCost: 2
   SupportType: 0

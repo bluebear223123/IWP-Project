@@ -129,7 +129,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GridTile
   gridPosition: {x: 0, y: 0}
-  tileData: {fileID: 11400000, guid: 9d7609d079942e24c94ea6eccb4a9e6f, type: 2}
+  tileData: {fileID: 11400000, guid: 6ca9688ac1a589a48b22773b4fb32c82, type: 2}
 --- !u!1001 &1069684266464743964
 PrefabInstance:
   m_ObjectHideFlags: 0
