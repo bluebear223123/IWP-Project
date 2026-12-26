@@ -30,7 +30,11 @@ public class AttackHandler
             if (attack is MeleeAttackData melee)
             {
                 // Melee: select an adjacent direction
-                if (distance > 0 && distance <= melee.AttackArea.y)
+                bool isStraight =
+                        (dx == 0 && dz != 0) ||
+                        (dz == 0 && dx != 0);
+
+                if (isStraight && distance > 0 && distance <= melee.AttackArea.y)
                     validTiles.Add(tile);
             }
             else if (attack is RangedAttackData ranged)
