@@ -2457,7 +2457,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   TurnOrder: []
   CurrentTurn: {fileID: 0}
-  activeCharacters: []
   turnCounter: 0
 --- !u!4 &1061574753
 Transform:

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class AttackHandler
@@ -29,7 +30,7 @@ public class AttackHandler
             if (attack is MeleeAttackData melee)
             {
                 // Melee: select an adjacent direction
-                if (distance == 1)
+                if (distance > 0 && distance <= melee.AttackArea.y)
                     validTiles.Add(tile);
             }
             else if (attack is RangedAttackData ranged)
@@ -72,8 +73,7 @@ public class AttackHandler
 
         if (attack is MeleeAttackData melee)
         {
-            // Implement melee footprint later
-            affectedTiles.Add(target);
+            affectedTiles = GetMeleeArea(attacker.GetCurrentTile(), target, melee.AttackArea);
         }
         else if (attack is RangedAttackData ranged)
         {
@@ -205,5 +205,65 @@ public class AttackHandler
         }
 
         return null;
+    }
+
+
+    //helpers for melee direction
+    private Vector2Int GetAttackDirection(GridTile attackerTile, GridTile targetTile)
+    {
+        Vector2Int difference =
+            targetTile.gridPosition - attackerTile.gridPosition;
+
+        // Get the dominant direction
+        if (Mathf.Abs(difference.x) > Mathf.Abs(difference.y))
+        {
+            return new Vector2Int(
+                difference.x > 0 ? 1 : -1, 0);
+        }
+        else
+        {
+            return new Vector2Int(
+                0, difference.y > 0 ? 1 : -1);
+        }
+    }
+
+    private List<GridTile> GetMeleeArea(GridTile attackerTile, GridTile targetTile, Vector2Int area)
+    {
+        List<GridTile> affectedTiles = new List<GridTile>();
+
+        if (attackerTile == null || targetTile == null)
+            return affectedTiles;
+
+        Vector2Int direction =
+            GetAttackDirection(attackerTile, targetTile);
+
+        // Calculate perpendicular direction (left/right)
+        Vector2Int sideDirection =
+            new Vector2Int(-direction.y, direction.x);
+
+        int width = area.x;
+        int depth = area.y;
+
+        // Calculate how many tiles extend to each side
+        int leftOffset = (width - 1) / 2;
+        int rightOffset = width / 2;
+
+        for (int forward = 1; forward <= depth; forward++)
+        {
+            for (int side = -leftOffset; side <= rightOffset; side++)
+            {
+                Vector2Int position =
+                    attackerTile.gridPosition
+                    + direction * forward
+                    + sideDirection * side;
+
+                GridTile tile = FindTileAtPosition(position);
+
+                if (tile != null)
+                    affectedTiles.Add(tile);
+            }
+        }
+
+        return affectedTiles;
     }
 }

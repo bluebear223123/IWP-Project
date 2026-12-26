@@ -22,4 +22,4 @@ MonoBehaviour:
   CoolDown: 1
   ActionPointCost: 2
   ManaCost: 0
-  AttackArea: {x: 1, y: 1}
+  AttackArea: {x: 1, y: 3}
