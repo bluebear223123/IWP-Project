@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
+using static UnityEditor.ShaderGraph.Internal.KeywordDependentCollection;
 
 public class AttackHandler
 {
@@ -62,6 +63,12 @@ public class AttackHandler
                 if (distance > 0 && distance <= support.MaxRange)
                     validTiles.Add(tile);
             }
+            else if (attack is AOEAttackData AOE)
+            {
+                // Allow any tile within range
+                if (distance > 0 && distance <= AOE.AOERange)
+                    validTiles.Add(tile);
+            }
         }
 
         return validTiles;
@@ -101,8 +108,12 @@ public class AttackHandler
                 affectedTiles = GetValidAttackTiles(attacker, attack);
             }
         }
+        else if (attack is AOEAttackData AOE)
+        {
+            affectedTiles = GetValidAttackTiles(attacker, attack);
+        }
 
-            return affectedTiles;
+        return affectedTiles;
     }
 
     // Execute attack
@@ -125,6 +136,13 @@ public class AttackHandler
 
                 if (entity != null)
                 {
+                    //skip if using aoe attack without self damaging
+                    if (attack is AOEAttackData AOE)
+                    {
+                        if (!AOE.SelfDamaging && entity == attacker)
+                            continue;
+                    }
+
                     entity.TakeDamage(attack.BaseDamage);
                     Debug.Log(attacker.name + "dealt damage to " + entity.name + " , they have hp left: " + entity.GetHealth());
                 }
