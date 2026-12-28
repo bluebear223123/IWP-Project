@@ -3892,6 +3892,8 @@ MonoBehaviour:
   minVerticalAngle: 20
   maxVerticalAngle: 40
   followSpeed: 5
+  panSpeed: 0.2
+  mouseRotationSpeed: 3
 --- !u!4 &2002676783
 Transform:
   m_ObjectHideFlags: 0

@@ -12,14 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 45ca57aec747e75428214d31861b0003, type: 3}
   m_Name: Spiral Slash
   m_EditorClassIdentifier: Assembly-CSharp::AOEAttackData
-  Name: 
-  Targetting: {fileID: 0}
-  Icon: {fileID: 0}
-  Description: 
+  Name: Spiral Slash
+  Targetting: {fileID: 21300000, guid: fb1e48043961d8f44948225f539a83bb, type: 3}
+  Icon: {fileID: 21300000, guid: fb1e48043961d8f44948225f539a83bb, type: 3}
+  Description: Slahs around the user dealing 10 physical damage
   DamageType: 0
-  BaseDamage: 0
-  CoolDown: 0
-  ActionPointCost: 0
+  BaseDamage: 10
+  CoolDown: 3
+  ActionPointCost: 2
   ManaCost: 0
-  SelfDamaging: 0
-  AOERange: 0
+  AreaTargetting: 1
+  SelfDamaging: 1
+  AOERange: 3
