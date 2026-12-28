@@ -7,9 +7,26 @@ using UnityEngine.UI;
 
 public class UIManager : MonoBehaviour
 {
+    //main UI manager of the game
     public static UIManager Instance; //the instance
 
+    [Header("All UIs")]
+    [SerializeField] private GameObject CharacterSelectionUI;
+    [SerializeField] private GameObject GamePlayUI;
+
+    [Header("Character Selection UI")]
+    //for getting all the different characters in the game
+    [SerializeField] private List<EntityStats> Characters = new List<EntityStats>();
+
+    //for showing the different characters 
+    [SerializeField] private GameObject CharacterDisplayPrefab;
+    [SerializeField] private RectTransform CharacterDisplayPanel;
+    
+
+
+    //for gameplayer
     //for getting the active player
+    [Header("GamePlay UI")]
     public CharacterController playerController;
 
     //buttons for choices [to turn off and on]
@@ -62,6 +79,26 @@ public class UIManager : MonoBehaviour
         ChoicePanel.SetActive(true);
         ConfirmPanel.SetActive(false);
         AttackSelectPanel.SetActive(false);
+    }
+
+    //toggling different UI
+    public void ToggleInGameUI(bool toggle)
+    {
+        //toggle it to active or not
+        GamePlayUI.SetActive(toggle);
+
+        //if toggle is true then set up the things and disable all the other uncessary ones
+        if (toggle)
+        {
+
+            //disable the unessary UI
+        }
+    }
+
+    public void ToggleCharacterSelectionUI(bool toggle)
+    {
+        //toggle it to active or not
+        CharacterSelectionUI.SetActive(toggle);
     }
 
     //functions for updating UI
