@@ -65,9 +65,40 @@ public class AttackHandler
             }
             else if (attack is AOEAttackData AOE)
             {
-                // Allow any tile within range
-                if (distance > 0 && distance <= AOE.AOERange)
-                    validTiles.Add(tile);
+                if (AOE.AreaTargetting == AOETargetting.Normal)
+                {
+                    // Allow any tile within range
+                    if (distance > 0 && distance <= AOE.AOERange)
+                        validTiles.Add(tile);
+                }
+                else if (AOE.AreaTargetting == AOETargetting.Box)
+                {
+                    //make it a box shapped
+
+                    //do the straight parts first
+                    bool isStraight =
+                        (dx == 0 && dz != 0) ||
+                        (dz == 0 && dx != 0);
+
+                    //add the tiles straight from the center
+                    if (isStraight && distance <= AOE.AOERange)
+                        validTiles.Add(tile);
+
+                    //then add the remaining tiles
+                    if (!validTiles.Contains(tile))
+                    {
+                        // Allow any tile within range first
+                        if (distance > 0 && distance <= AOE.AOERange + 1 && !isStraight)
+                            validTiles.Add(tile);
+                    }
+                }
+
+                //check if it is self damaging if it is then put the tile the player is on as well
+                if (AOE.SelfDamaging)
+                {
+                    if (tile == attacker.GetCurrentTile())
+                        validTiles.Add(tile);
+                }
             }
         }
 

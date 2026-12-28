@@ -4,6 +4,14 @@ using UnityEngine;
 public class AOEAttackData : AttackData
 {
     [Header("AOE settings")]
+    public AOETargetting AreaTargetting;
+
     public bool SelfDamaging = false;
     public int AOERange;
+}
+
+public enum AOETargetting
+{
+    Normal,
+    Box
 }
