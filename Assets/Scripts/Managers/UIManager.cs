@@ -92,6 +92,7 @@ public class UIManager : MonoBehaviour
         {
 
             //disable the unessary UI
+            ToggleCharacterSelectionUI(false);
         }
     }
 
@@ -99,6 +100,30 @@ public class UIManager : MonoBehaviour
     {
         //toggle it to active or not
         CharacterSelectionUI.SetActive(toggle);
+
+        //if toggle is true then set up the things and disable all the other uncessary ones
+        if (toggle)
+        {
+            //clear all the children inside the gameobject
+            foreach (Transform child in CharacterStatPanel)
+            {
+                Destroy(child);
+            }
+
+            //loop through all the saved characters
+            foreach (EntityStats CharacterData in Characters)
+            {
+                GameObject CharacterCard = Instantiate(CharacterStatPrefab, CharacterStatPanel);
+
+                CharacterSelectionCard Card = CharacterCard.GetComponent<CharacterSelectionCard>();
+
+                Card.SetUpCharacter(CharacterData);
+            }
+
+
+            //disable the unessary UI
+            ToggleInGameUI(false);
+        }
     }
 
     //functions for updating UI
@@ -227,6 +252,11 @@ public class UIManager : MonoBehaviour
 
     //functions for the buttons in the UI
     #region Button Functions
+    public void SelectCharacter()
+    {
+
+    }
+
     public void MoveBtn()
     {
         playerController.EnableMovement();

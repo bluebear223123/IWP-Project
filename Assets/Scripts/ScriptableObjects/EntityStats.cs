@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Runtime.ExceptionServices;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "EntityStats", menuName = "Entities/EntityStats")]
@@ -9,6 +10,10 @@ public class EntityStats : ScriptableObject
     public string Name;
     public Sprite Icon;
     public Side side;
+
+    [Header("Descriptions")]
+    public string Description;
+    public Sprite RaderChart;
 
     [Header("Stats")]
     //general
