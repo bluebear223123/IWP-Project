@@ -2616,6 +2616,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c6a12a22698a52042818f2bc6a324837, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIManager
+  CharacterSelectionUI: {fileID: 0}
+  GamePlayUI: {fileID: 0}
+  Characters: []
+  CharacterDisplayPrefab: {fileID: 0}
+  CharacterDisplayPanel: {fileID: 0}
   playerController: {fileID: 0}
   ChoicePanel: {fileID: 851617765}
   ConfirmPanel: {fileID: 674046187}
