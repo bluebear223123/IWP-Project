@@ -15,6 +15,9 @@ public class EntityStats : ScriptableObject
     public string Description;
     public Sprite RaderChart;
 
+    [Header("Model Reference")]
+    public GameObject EntityModel;
+
     [Header("Stats")]
     //general
     public int MaxHealth;

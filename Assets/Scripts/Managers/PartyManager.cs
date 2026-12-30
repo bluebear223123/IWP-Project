@@ -1,9 +1,12 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class PartyManager : MonoBehaviour
 {
     //main manager for party clearing
     public static PartyManager Instance;
+
+    private List<EntityStats> Characters = new List<EntityStats>();
 
     public void Awake()
     {
@@ -18,15 +21,14 @@ public class PartyManager : MonoBehaviour
         }
     }
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    public void AddSelectedCharacter(EntityStats character)
     {
-        
+        //check if it contains the character already
+        if (Characters.Contains(character)) return;
+
+        //if not then add
+        Characters.Add(character);
     }
 
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
+    public List<EntityStats> GetCharacters() { return Characters; }
 }
