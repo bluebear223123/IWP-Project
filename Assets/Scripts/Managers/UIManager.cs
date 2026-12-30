@@ -21,8 +21,10 @@ public class UIManager : MonoBehaviour
     //for showing the different characters 
     [SerializeField] private GameObject CharacterDisplayPrefab;
     [SerializeField] private RectTransform CharacterDisplayPanel;
-    
 
+    [SerializeField] private GameObject InsufficientCharactersPopup;
+
+    private List<EntityStats> SelectedCharacters = new List<EntityStats>();
 
     //for gameplayer
     //for getting the active player
@@ -124,6 +126,15 @@ public class UIManager : MonoBehaviour
             //disable the unessary UI
             ToggleInGameUI(false);
         }
+    }
+
+    //for selection and deselection of characters
+    public void CharacterSelection(EntityStats character)
+    {
+        if (SelectedCharacters.Contains(character))
+            SelectedCharacters.Remove(character);
+        else
+            SelectedCharacters.Add(character);
     }
 
     //functions for updating UI
@@ -252,9 +263,27 @@ public class UIManager : MonoBehaviour
 
     //functions for the buttons in the UI
     #region Button Functions
-    public void SelectCharacter()
+    public void ConfirmCharacterSelection()
     {
+        //check if the player has selected enough characters to start
+        if (SelectedCharacters.Count < 4)
+        {
+            //insufficient characters so failure popup
+            InsufficientCharactersPopup.SetActive(true);
+            return;
+        }
 
+        //has selected 4 characters so get ready to start the game
+        foreach (EntityStats character in SelectedCharacters)
+        {
+            PartyManager.Instance.AddSelectedCharacter(character);
+        }
+    }
+
+    //for closing popups
+    public void ClosePopups(GameObject popup)
+    {
+        popup.SetActive(false);
     }
 
     public void MoveBtn()

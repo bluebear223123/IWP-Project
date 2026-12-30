@@ -14,6 +14,7 @@ public class CharacterSelectionCard : MonoBehaviour
     [SerializeField] private GameObject SelectedOverlay;
 
     private EntityStats Character;
+    private bool Selected = false;
 
     public void SetUpCharacter (EntityStats CharacterData)
     {
@@ -27,4 +28,25 @@ public class CharacterSelectionCard : MonoBehaviour
     }
 
     public EntityStats RetrieveCharacterData() { return Character; }
+
+    public void SelectedCharacter(CharacterSelectionCard selectionCard)
+    {
+        //check if the character is selected here already
+        if (Selected)
+        {
+            //deselect the character
+            UIManager.Instance.CharacterSelection(Character);
+
+            Selected = false;
+            SelectedOverlay.SetActive(false);
+        }
+        else
+        {
+            //select the character
+            UIManager.Instance.CharacterSelection(Character);
+
+            Selected = true;
+            SelectedOverlay.SetActive(true);
+        }
+    }
 }

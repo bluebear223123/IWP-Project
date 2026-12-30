@@ -786,13 +786,14 @@ GameObject:
   - component: {fileID: 566256351110885920}
   - component: {fileID: 1426480824853378133}
   - component: {fileID: 5094145629802374257}
+  - component: {fileID: 6893365213958547622}
   m_Layer: 5
   m_Name: Character
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &6448937181343643828
 RectTransform:
   m_ObjectHideFlags: 0
@@ -899,4 +900,33 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1426480824853378133}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 6893365213958547622}
+        m_TargetAssemblyTypeName: CharacterSelectionCard, Assembly-CSharp
+        m_MethodName: SelectedCharacter
+        m_Mode: 2
+        m_Arguments:
+          m_ObjectArgument: {fileID: 6893365213958547622}
+          m_ObjectArgumentAssemblyTypeName: CharacterSelectionCard, Assembly-CSharp
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+--- !u!114 &6893365213958547622
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8022901126029522714}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 162a18eedad078c42a476562a06e6f71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterSelectionCard
+  Name: {fileID: 2341888255900852057}
+  Icon: {fileID: 4320266474064209695}
+  Description: {fileID: 3503003498664486443}
+  RadarChart: {fileID: 2250616996823146436}
+  SelectedOverlay: {fileID: 3345987981796846577}
