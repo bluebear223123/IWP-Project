@@ -76,6 +76,9 @@ public class GameManager : MonoBehaviour
 
     private IEnumerator IntiateCombat()
     {
+        //load the health for players when carrying forward
+        PartyManager.Instance.LoadCharacterConditions(TurnOrder);
+
         //set up the player's health
         UIManager.Instance.SetupPlayerHealth(TurnOrder);
 

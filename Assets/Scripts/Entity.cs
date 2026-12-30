@@ -192,11 +192,13 @@ public abstract class Entity : MonoBehaviour
     public bool GetIsEnemy() { return IsEnemy; }
     public List<AttackRuntimeData> GetAttacks() { return Attacks; }
     public GridTile GetCurrentTile() { return currentTile; }
-    protected EntityStats GetStats() { return stats; }
+    public EntityStats GetStats() { return stats; }
 
     //setters
     public void SetHasActed(bool set) { hasActed = set; }
     public void SetCurrentTile(GridTile tile) { currentTile = tile; }
+    public void SetHealth(int health) { Health = health; }
+    public void SetMana(int mana) {  Mana = mana; }
 }
 
 [System.Serializable]
