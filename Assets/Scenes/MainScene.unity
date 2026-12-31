@@ -2913,6 +2913,8 @@ MonoBehaviour:
   CharacterDisplayPrefab: {fileID: 8022901126029522714, guid: 57df78cccbd48b14398b9a416f6c75dd, type: 3}
   CharacterDisplayPanel: {fileID: 1522945589}
   InsufficientCharactersPopup: {fileID: 918254599}
+  SelectedCharacterPrefab: {fileID: 1278997986482080133, guid: b5664a727ae6a1f48b0337f047192885, type: 3}
+  SelectedCharacterPanel: {fileID: 506942766}
   playerController: {fileID: 0}
   ChoicePanel: {fileID: 851617765}
   ConfirmPanel: {fileID: 674046187}

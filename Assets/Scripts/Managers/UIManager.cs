@@ -24,7 +24,12 @@ public class UIManager : MonoBehaviour
 
     [SerializeField] private GameObject InsufficientCharactersPopup;
 
-    private List<EntityStats> SelectedCharacters = new List<EntityStats>();
+    [Header("Selected Characters UI")]
+    //for showing the selected characters
+    [SerializeField] private GameObject SelectedCharacterPrefab;
+    [SerializeField] private RectTransform SelectedCharacterPanel;
+
+    private Dictionary<EntityStats,SelectedCharacterUI> SelectedCharacters = new Dictionary<EntityStats, SelectedCharacterUI>();
 
     //for gameplayer
     //for getting the active player
@@ -107,7 +112,7 @@ public class UIManager : MonoBehaviour
         if (toggle)
         {
             //clear all the children inside the gameobject
-            foreach (Transform child in CharacterStatPanel)
+            foreach (Transform child in CharacterDisplayPanel)
             {
                 Destroy(child);
             }
@@ -115,7 +120,7 @@ public class UIManager : MonoBehaviour
             //loop through all the saved characters
             foreach (EntityStats CharacterData in Characters)
             {
-                GameObject CharacterCard = Instantiate(CharacterStatPrefab, CharacterStatPanel);
+                GameObject CharacterCard = Instantiate(CharacterDisplayPrefab, CharacterDisplayPanel);
 
                 CharacterSelectionCard Card = CharacterCard.GetComponent<CharacterSelectionCard>();
 
@@ -131,10 +136,26 @@ public class UIManager : MonoBehaviour
     //for selection and deselection of characters
     public void CharacterSelection(EntityStats character)
     {
-        if (SelectedCharacters.Contains(character))
+        //try to get the value if the value can be obtained then remove
+        if (SelectedCharacters.TryGetValue(character, out SelectedCharacterUI selectedCharacter))
+        {
+            //remove the character
+            Destroy(selectedCharacter.gameObject);
+            
+            //remove the dictionary key and value
             SelectedCharacters.Remove(character);
+        }
         else
-            SelectedCharacters.Add(character);
+        {
+            //add the character
+            GameObject CharacterUI = Instantiate(SelectedCharacterPrefab, SelectedCharacterPanel);
+
+            SelectedCharacterUI UI = CharacterUI.GetComponent<SelectedCharacterUI>();
+
+            UI.SetUpUI(character);
+
+            SelectedCharacters.Add(character, UI);
+        }
     }
 
     //functions for updating UI
@@ -274,9 +295,9 @@ public class UIManager : MonoBehaviour
         }
 
         //has selected 4 characters so get ready to start the game
-        foreach (EntityStats character in SelectedCharacters)
+        foreach (var character in SelectedCharacters)
         {
-            PartyManager.Instance.AddSelectedCharacter(character);
+            PartyManager.Instance.AddSelectedCharacter(character.Key);
         }
     }
 
