@@ -86,13 +86,14 @@ GameObject:
   - component: {fileID: 3118992345356420410}
   - component: {fileID: 4377488203239221280}
   - component: {fileID: 2176889576497464160}
+  - component: {fileID: 9172476627077526396}
   m_Layer: 5
   m_Name: SelectedCharacter
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &3118992345356420410
 RectTransform:
   m_ObjectHideFlags: 0
@@ -152,6 +153,20 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &9172476627077526396
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1278997986482080133}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ef1bd36c86acba4494753526e600264, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SelectedCharacterUI
+  Icon: {fileID: 4780983394493086607}
+  Class: {fileID: 4803957762107819799}
 --- !u!1 &2347816991943539184
 GameObject:
   m_ObjectHideFlags: 0
