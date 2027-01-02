@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: d85481c21ce9b534bab6ed9aeac10954
+guid: 06171ede81afcf646a12c7797868a165
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
@@ -8,27 +8,7 @@ ModelImporter:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: tripo_mat_9c40fac8
-    second: {fileID: 2100000, guid: e2b8c5e0f8bb3ba4aa8bfe75ecf22eae, type: 2}
-  - first:
-      type: UnityEngine:Texture2D
-      assembly: UnityEngine.CoreModule
-      name: tile_basecolor
-    second: {fileID: 2800000, guid: 6e03a8819f2633743a072a4e7a0cd001, type: 3}
-  - first:
-      type: UnityEngine:Texture2D
-      assembly: UnityEngine.CoreModule
-      name: tile_metallic
-    second: {fileID: 2800000, guid: 27f60bca0925aa542ad80e978730299a, type: 3}
-  - first:
-      type: UnityEngine:Texture2D
-      assembly: UnityEngine.CoreModule
-      name: tile_normal
-    second: {fileID: 2800000, guid: fbe6bddde8e52f04697116174af175b9, type: 3}
-  - first:
-      type: UnityEngine:Texture2D
-      assembly: UnityEngine.CoreModule
-      name: tile_roughness
-    second: {fileID: 2800000, guid: 2c30401bf0f385e4f9678988aef2830a, type: 3}
+    second: {fileID: 2100000, guid: 08d653e7197765f48b2dc68e342dd768, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

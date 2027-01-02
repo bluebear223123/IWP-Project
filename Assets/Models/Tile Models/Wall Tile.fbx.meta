@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: fadb3d6993ec1cc49af0f2cf4a083d9d
+guid: e97046135676a214996eaf95ec4ce6c7
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
@@ -9,26 +9,6 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: tripo_mat_7caf21a2
     second: {fileID: 2100000, guid: bf89e72a838c44b4983546d0aae004a5, type: 2}
-  - first:
-      type: UnityEngine:Texture2D
-      assembly: UnityEngine.CoreModule
-      name: wall_basecolor
-    second: {fileID: 2800000, guid: 9f445c99f9945f348a294d4007569ac3, type: 3}
-  - first:
-      type: UnityEngine:Texture2D
-      assembly: UnityEngine.CoreModule
-      name: wall_metallic
-    second: {fileID: 2800000, guid: 3de4abf3d7189d741857af82f567c52c, type: 3}
-  - first:
-      type: UnityEngine:Texture2D
-      assembly: UnityEngine.CoreModule
-      name: wall_normal
-    second: {fileID: 2800000, guid: d06e924ed2fec09478a6b7739f27019b, type: 3}
-  - first:
-      type: UnityEngine:Texture2D
-      assembly: UnityEngine.CoreModule
-      name: wall_roughness
-    second: {fileID: 2800000, guid: e7473c154b9abfc4892b05b0affd6ff3, type: 3}
   materials:
     materialImportMode: 2
     materialName: 0
