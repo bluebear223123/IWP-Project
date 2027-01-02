@@ -127,7 +127,7 @@ public class GridLoader : MonoBehaviour
                 GameObject newTile = Instantiate(
                     selectedTile.tilePrefab,
                     position,
-                    Quaternion.identity,
+                    selectedTile.tilePrefab.transform.rotation,
                     GridParent.transform
                 );
 
@@ -483,7 +483,7 @@ public class GridLoader : MonoBehaviour
         GameObject newTile = Instantiate(
             spawnedtile.tilePrefab,
             Finalpos,
-            Quaternion.identity,
+            spawnedtile.tilePrefab.transform.rotation,
             GridParent.transform
         );
 
